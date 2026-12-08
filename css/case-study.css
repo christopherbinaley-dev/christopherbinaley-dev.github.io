@@ -1,0 +1,1139 @@
+
+/* =========================================
+   Engineering Portfolio - Case Study Styles
+   ========================================= */
+
+
+/* Case Study Layout */
+
+.case-study {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.case-study section {
+    scroll-margin-top: 24px;
+}
+
+.case-study p {
+    max-width: 850px;
+}
+
+.case-study h4 {
+    font-size: 1.05rem;
+    color: var(--text);
+    margin-bottom: 12px;
+}
+
+
+/* =========================================
+   Case Study Introduction
+   ========================================= */
+
+.case-hero {
+    padding: 55px 0 45px;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 24px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: var(--primary);
+}
+
+.case-hero .case-eyebrow {
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.case-hero h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.2;
+    margin-bottom: 16px;
+    color: var(--text);
+}
+
+.case-hero .case-meta {
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin-bottom: 24px;
+}
+
+.case-hero .case-description {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    max-width: 850px;
+    margin-bottom: 24px;
+}
+
+.case-study .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0 28px;
+}
+
+.case-study .project-tags span {
+    display: inline-block;
+    padding: 6px 12px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--primary-hover);
+    font-size: 0.85rem;
+}
+
+
+/* =========================================
+   Project Validation
+   ========================================= */
+
+.validation-panel {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid #4ade80;
+    border-radius: 10px;
+    padding: 26px;
+    margin: 28px 0;
+}
+
+.validation-panel .validation-label {
+    color: var(--primary-hover);
+    font-size: 0.78rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+}
+
+.validation-panel .validation-status {
+    color: #86efac;
+    font-size: 1.3rem;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.validation-status span {
+    margin-right: 6px;
+}
+
+.validation-panel .validation-caption {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+}
+
+.validation-panel p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* =========================================
+   Metric Cards
+   ========================================= */
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.metric {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 18px;
+    background-color: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.metric strong {
+    display: block;
+    font-size: clamp(1.25rem, 3vw, 1.9rem);
+    line-height: 1.3;
+    color: var(--primary-hover);
+    overflow-wrap: anywhere;
+}
+
+.metric span {
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   Table of Contents
+   ========================================= */
+
+.case-contents {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin: 32px 0;
+}
+
+.case-contents h2 {
+    font-size: 1.25rem;
+    margin-bottom: 16px;
+}
+
+.case-contents ol {
+    padding-left: 24px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 30px;
+    row-gap: 12px;
+}
+
+.case-contents li {
+    color: var(--primary);
+    padding-left: 4px;
+}
+
+.case-contents a {
+    color: var(--primary-hover);
+    font-size: 0.95rem;
+}
+
+.case-contents a:hover {
+    color: var(--text);
+}
+
+
+/* =========================================
+   Case Study Sections
+   ========================================= */
+
+.case-section {
+    padding: 48px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.case-section .section-number {
+    color: var(--primary);
+    font-size: 0.85rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+}
+
+.case-section h2 {
+    font-size: clamp(1.6rem, 4vw, 2rem);
+    line-height: 1.3;
+    margin-bottom: 28px;
+    color: var(--text);
+}
+
+.case-section h3 {
+    font-size: 1.25rem;
+    color: var(--text);
+    margin-top: 34px;
+    margin-bottom: 14px;
+}
+
+.case-section p {
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 16px;
+}
+
+.case-list {
+    padding-left: 24px;
+    margin: 16px 0 24px;
+    color: var(--muted);
+}
+
+.case-list li {
+    padding-left: 4px;
+    margin-bottom: 9px;
+    line-height: 1.7;
+}
+
+.case-list li::marker {
+    color: var(--primary);
+}
+
+
+/* =========================================
+   Detail and Contribution Panels
+   ========================================= */
+
+.contribution-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 24px 0;
+}
+
+.detail-panel {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+    margin: 22px 0;
+    min-width: 0;
+}
+
+.contribution-grid .detail-panel {
+    margin: 0;
+}
+
+.contribution-panel {
+    border-top: 3px solid var(--primary);
+}
+
+.detail-panel h4 {
+    margin-bottom: 14px;
+}
+
+.detail-panel p:last-child,
+.detail-panel ul:last-child {
+    margin-bottom: 0;
+}
+
+.scope-note {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 6px;
+    padding: 20px 24px;
+    margin: 24px 0;
+}
+
+.scope-note h4 {
+    color: var(--primary-hover);
+}
+
+.scope-note p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* =========================================
+   Architecture Diagrams
+   ========================================= */
+
+.diagram-panel {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 26px;
+    margin: 28px 0;
+}
+
+.diagram-panel h4 {
+    text-align: center;
+    font-size: 1.15rem;
+    margin-bottom: 24px;
+}
+
+.architecture-diagram,
+.timeline-diagram,
+.routing-diagram,
+.topology-diagram,
+.network-diagram,
+.diagram-panel svg,
+.demo-panel svg {
+    display: block;
+    width: 100%;
+    max-width: 800px;
+    height: auto;
+    margin: 0 auto;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.diagram-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 24px;
+    margin: 22px 0 12px;
+}
+
+.diagram-legend > span,
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.legend-swatch {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+}
+
+.legend-swatch.implemented,
+.legend-swatch.outstanding,
+.legend-swatch.computation {
+    background-color: #17365c;
+    border-color: #60a5fa;
+}
+
+.legend-swatch.provided,
+.legend-swatch.unsent,
+.legend-swatch.available {
+    background-color: #334155;
+    border-color: #64748b;
+}
+
+.legend-swatch.acknowledged,
+.legend-swatch.active,
+.legend-swatch.active-route,
+.legend-swatch.published,
+.legend-swatch.publication {
+    background-color: #166534;
+    border-color: #4ade80;
+}
+
+.legend-swatch.lost,
+.legend-swatch.failed,
+.legend-swatch.failed-link {
+    background-color: #7f1d1d;
+    border-color: #f87171;
+}
+
+.legend-swatch.retransmitted {
+    background-color: #78350f;
+    border-color: #fbbf24;
+}
+
+.case-study .figure-caption,
+.case-study figcaption {
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.6;
+    margin-top: 18px;
+    margin-bottom: 0;
+}
+
+
+/* =========================================
+   Technical Tables
+   ========================================= */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 24px 0;
+}
+
+.case-table {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.9rem;
+    background-color: var(--surface);
+}
+
+.case-table th {
+    background-color: var(--background);
+    color: var(--primary-hover);
+    padding: 15px 18px;
+    font-weight: bold;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+}
+
+.case-table td {
+    padding: 14px 18px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.65;
+}
+
+.case-table td:first-child {
+    color: var(--text);
+    font-weight: 500;
+}
+
+.case-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.case-table tbody tr:hover {
+    background-color: rgba(96, 165, 250, 0.05);
+}
+
+.case-table code {
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   Code and Pseudocode Panels
+   ========================================= */
+
+.case-study code {
+    font-family: Consolas, Monaco, "Courier New", monospace;
+    font-size: 0.88em;
+}
+
+.case-study :not(pre) > code {
+    color: var(--primary-hover);
+    background-color: var(--background);
+    padding: 3px 6px;
+    border-radius: 4px;
+}
+
+.code-panel {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 24px 0;
+}
+
+.code-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.code-heading h4 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.code-heading span {
+    font-size: 0.75rem;
+    color: var(--primary-hover);
+    background-color: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+
+.case-study pre {
+    background-color: var(--background);
+    color: #bfdbfe;
+    padding: 20px;
+    overflow-x: auto;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    tab-size: 4;
+}
+
+.case-study pre code {
+    font-size: inherit;
+    background-color: transparent;
+    padding: 0;
+    color: inherit;
+}
+
+.detail-panel pre {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin: 16px 0;
+}
+
+.code-panel .code-explanation {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    margin: 0;
+    max-width: none;
+    font-size: 0.9rem;
+}
+
+
+/* =========================================
+   Verification Checklists
+   ========================================= */
+
+.check-list {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0;
+}
+
+.check-list li {
+    position: relative;
+    padding-left: 26px;
+    margin-bottom: 10px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.check-list li::before {
+    content: "\2713";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #4ade80;
+    font-weight: bold;
+}
+
+
+/* =========================================
+   Interactive Demonstration Panels
+   ========================================= */
+
+.demo-panel {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 26px;
+    margin: 26px 0 36px;
+    min-width: 0;
+}
+
+.demo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+}
+
+.demo-header .demo-label,
+.demo-panel .demo-label {
+    color: var(--primary-hover);
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin: 0;
+}
+
+.demo-panel label {
+    display: block;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.demo-input-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin: 20px 0;
+}
+
+.demo-input {
+    min-width: 0;
+    margin: 16px 0;
+}
+
+.demo-input-grid .demo-input {
+    margin: 0;
+}
+
+.demo-select,
+.demo-panel select {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    padding: 12px;
+    color: var(--text);
+    background-color: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    color-scheme: dark;
+}
+
+.demo-panel input[type="range"] {
+    display: block;
+    width: 100%;
+    margin: 16px 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.range-labels {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.demo-panel .demo-step {
+    color: var(--primary-hover);
+    font-size: 0.85rem;
+    font-weight: bold;
+    margin: 18px 0 10px;
+}
+
+
+/* =========================================
+   Demonstration Buttons
+   ========================================= */
+
+.demo-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    background-color: var(--primary);
+    color: var(--background);
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition:
+        background-color 0.2s,
+        border-color 0.2s;
+}
+
+.demo-button:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+}
+
+.demo-button.secondary {
+    background-color: transparent;
+    color: var(--primary-hover);
+    border-color: var(--border);
+}
+
+.demo-button.secondary:hover:not(:disabled) {
+    background-color: var(--background);
+    border-color: var(--primary);
+}
+
+.demo-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.demo-button:focus-visible,
+.demo-panel select:focus-visible,
+.demo-panel input:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+}
+
+.demo-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+
+/* =========================================
+   Demonstration Results and Explanations
+   ========================================= */
+
+.demo-explanation {
+    background-color: var(--background);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--primary);
+    border-radius: 6px;
+    padding: 20px;
+    margin-top: 22px;
+}
+
+.demo-explanation h4 {
+    color: var(--primary-hover);
+    margin-bottom: 8px;
+}
+
+.demo-explanation p:last-child {
+    margin-bottom: 0;
+}
+
+.demo-panel .backoff-result {
+    color: #fbbf24;
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin: 12px 0 0;
+}
+
+.demo-panel noscript p {
+    color: #fbbf24;
+    font-size: 0.85rem;
+    margin-top: 16px;
+}
+
+
+/* =========================================
+   Routing Demonstration
+   ========================================= */
+
+.routing-demo,
+.routing-visualization,
+.topology-container {
+    min-width: 0;
+}
+
+.routing-visualization,
+.topology-container {
+    background-color: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    margin: 20px 0;
+}
+
+.route-status {
+    font-weight: bold;
+}
+
+.route-status.reachable,
+.status-reachable {
+    color: #86efac;
+}
+
+.route-status.unreachable,
+.status-unreachable {
+    color: #fca5a5;
+}
+
+.route-link,
+.network-link {
+    transition:
+        stroke 0.25s,
+        stroke-width 0.25s;
+}
+
+.route-link.active,
+.network-link.active {
+    stroke: #4ade80;
+    stroke-width: 5;
+}
+
+.route-link.failed,
+.network-link.failed {
+    stroke: #f87171;
+    stroke-dasharray: 8 6;
+}
+
+
+/* =========================================
+   UDP Segment Visualization
+   ========================================= */
+
+.segment-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin: 24px 0;
+}
+
+.segment {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 58px;
+    padding: 12px 6px;
+    background-color: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    font-family: Consolas, Monaco, monospace;
+    font-size: 1.05rem;
+    font-weight: bold;
+    transition:
+        background-color 0.2s,
+        border-color 0.2s;
+}
+
+.segment.acknowledged {
+    background-color: #14532d;
+    border-color: #4ade80;
+    color: #bbf7d0;
+}
+
+.segment.outstanding {
+    background-color: #17365c;
+    border-color: #60a5fa;
+    color: #bfdbfe;
+}
+
+.segment.unsent {
+    background-color: #334155;
+    border-color: #64748b;
+    color: #cbd5e1;
+}
+
+.segment.lost {
+    background-color: #7f1d1d;
+    border-color: #f87171;
+    color: #fecaca;
+}
+
+.segment.retransmitted {
+    background-color: #78350f;
+    border-color: #fbbf24;
+    color: #fde68a;
+}
+
+
+/* =========================================
+   Navigation Between Case Studies
+   ========================================= */
+
+.case-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 36px 0;
+}
+
+.next-project,
+.previous-project {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 100%;
+    padding: 16px 22px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-align: right;
+    transition: border-color 0.2s;
+}
+
+.next-project span,
+.previous-project span {
+    color: var(--muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.next-project strong,
+.previous-project strong {
+    color: var(--primary-hover);
+    font-size: 0.95rem;
+}
+
+.next-project:hover,
+.previous-project:hover {
+    border-color: var(--primary);
+    text-decoration: none;
+}
+
+
+/* =========================================
+   Tablet Responsiveness
+   ========================================= */
+
+@media (max-width: 900px) {
+
+    .case-hero {
+        padding: 45px 0 35px;
+    }
+
+    .case-section {
+        padding: 40px 0;
+    }
+
+    .metrics-grid {
+        gap: 12px;
+    }
+
+    .metric {
+        padding: 15px;
+    }
+
+    .diagram-panel,
+    .demo-panel {
+        padding: 22px;
+    }
+
+    .contribution-grid {
+        gap: 16px;
+    }
+
+}
+
+
+/* =========================================
+   Mobile Responsiveness
+   ========================================= */
+
+@media (max-width: 600px) {
+
+    .case-study {
+        padding: 0 18px;
+    }
+
+    .case-hero {
+        padding: 35px 0 28px;
+    }
+
+    .case-hero h1 {
+        font-size: 2rem;
+    }
+
+    .case-hero .case-description {
+        font-size: 1rem;
+    }
+
+    .case-section {
+        padding: 32px 0;
+    }
+
+    .case-section h2 {
+        font-size: 1.6rem;
+        margin-bottom: 20px;
+    }
+
+    .case-section h3 {
+        font-size: 1.15rem;
+        margin-top: 26px;
+    }
+
+    .case-contents {
+        padding: 20px;
+    }
+
+    .case-contents ol {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .metrics-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .metric {
+        padding: 14px 16px;
+    }
+
+    .metric strong {
+        font-size: 1.5rem;
+    }
+
+    .contribution-grid,
+    .demo-input-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .validation-panel,
+    .detail-panel,
+    .diagram-panel,
+    .demo-panel,
+    .scope-note {
+        padding: 16px;
+    }
+
+    .validation-panel .validation-status {
+        font-size: 1.1rem;
+    }
+
+    .diagram-panel h4 {
+        font-size: 1rem;
+    }
+
+    .diagram-legend {
+        justify-content: flex-start;
+        gap: 10px 16px;
+    }
+
+    .case-table {
+        font-size: 0.82rem;
+    }
+
+    .case-table th,
+    .case-table td {
+        padding: 12px;
+    }
+
+    .case-study pre {
+        padding: 16px;
+        font-size: 0.8rem;
+    }
+
+    .code-heading {
+        padding: 14px 16px;
+    }
+
+    .code-panel .code-explanation {
+        padding: 14px 16px;
+    }
+
+    .segment-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .segment {
+        min-height: 46px;
+        font-size: 0.9rem;
+    }
+
+    .demo-button {
+        padding: 10px 14px;
+        min-height: 44px;
+    }
+
+    .demo-explanation {
+        padding: 16px;
+    }
+
+    .case-navigation {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .case-navigation .button {
+        text-align: center;
+    }
+
+    .next-project,
+    .previous-project {
+        text-align: left;
+    }
+
+}
+
+
+/* =========================================
+   Reduced Motion Accessibility
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .demo-button,
+    .segment,
+    .route-link,
+    .network-link,
+    .next-project,
+    .previous-project {
+        transition: none;
+    }
+
+}

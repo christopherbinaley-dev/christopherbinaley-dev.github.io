@@ -1,0 +1,1506 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Engineering case study by Christopher Binaley covering network routing, shortest-path forwarding, atomic publication, and routing convergence.">
+
+    <title>Network Routing &amp; Convergence Engine | Christopher Binaley</title>
+
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../css/case-study.css">
+
+    <script src="../js/routing-demo.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <header>
+        <nav class="navbar" aria-label="Main navigation">
+            <a class="logo" href="../index.html">
+                Christopher Binaley
+            </a>
+
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="../index.html#about">About</a>
+                <a href="../index.html#skills">Skills</a>
+                <a href="../index.html#projects">Projects</a>
+                <a href="../index.html#contact">Contact</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="case-study">
+
+        <!-- Case Study Introduction -->
+        <section class="case-hero">
+
+            <a class="back-link" href="../index.html#projects">
+                &larr; Back to Projects
+            </a>
+
+            <p class="case-eyebrow">
+                Engineering Case Study 01
+            </p>
+
+            <h1>Network Routing &amp; Convergence Engine</h1>
+
+            <p class="case-meta">
+                CSC 138 &mdash; Computer Networks | Fall 2026
+            </p>
+
+            <p class="case-description">
+                A Java-based routing engine that responds to network
+                topology changes, constructs next-hop forwarding tables,
+                and coordinates atomic publication of consistent routing
+                snapshots with measurable convergence intervals.
+            </p>
+
+            <div class="project-tags">
+                <span>Java 21</span>
+                <span>Networking</span>
+                <span>Graph Algorithms</span>
+                <span>Concurrency</span>
+                <span>Observability</span>
+            </div>
+
+            <!-- Project Validation Summary -->
+            <div class="validation-panel">
+
+                <p class="validation-label">
+                    Project Validation
+                </p>
+
+                <p class="validation-status">
+                    <span aria-hidden="true">&#10003;</span>
+                    All grading tests passed
+                </p>
+
+                <p class="validation-caption">
+                    Instructor evaluation | Fall 2026
+                </p>
+
+                <div class="metrics-grid">
+
+                    <div class="metric">
+                        <strong>9</strong>
+                        <span>Focused test cases</span>
+                    </div>
+
+                    <div class="metric">
+                        <strong>7</strong>
+                        <span>Integration test generations</span>
+                    </div>
+
+                    <div class="metric">
+                        <strong>25</strong>
+                        <span>Route pairs per generation</span>
+                    </div>
+
+                </div>
+
+                <p class="figure-caption">
+                    Figures describe the supplied verification suite,
+                    not the total number of instructor grading tests.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- Table of Contents -->
+        <nav class="case-contents" aria-label="Case study contents">
+
+            <h2>On This Page</h2>
+
+            <ol>
+                <li>
+                    <a href="#problem">
+                        Problem &amp; Boundary
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#architecture">
+                        Architecture &amp; Tradeoffs
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#verification">
+                        Verification &amp; Debugging
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#evidence">
+                        Concrete Evidence
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#takeaways">
+                        Key Takeaways
+                    </a>
+                </li>
+            </ol>
+
+        </nav>
+
+        <!-- Section 1: Problem and Boundary -->
+        <section id="problem" class="case-section">
+
+            <p class="section-number">01</p>
+
+            <h2>Problem &amp; Boundary</h2>
+
+            <h3>Engineering Problem</h3>
+
+            <p>
+                Network topology changes, such as link failures and
+                recoveries, can invalidate previously calculated
+                forwarding decisions. A routing system must respond
+                to these changes by recalculating available paths,
+                identifying unreachable destinations, and updating
+                forwarding state consistently.
+            </p>
+
+            <p>
+                This project addresses that problem within a
+                centralized network simulation. The primary challenge
+                was transforming shortest-path results into complete
+                forwarding tables while coordinating topology updates,
+                route computation, and atomic publication.
+            </p>
+
+            <h3>Project Objectives</h3>
+
+            <ul class="case-list">
+                <li>
+                    Process topology initialization, link failures,
+                    and link recoveries.
+                </li>
+
+                <li>
+                    Derive correct next-hop forwarding decisions
+                    from shortest-path results.
+                </li>
+
+                <li>
+                    Maintain complete forwarding tables, including
+                    unreachable destinations.
+                </li>
+
+                <li>
+                    Compute all router tables using a consistent
+                    topology snapshot.
+                </li>
+
+                <li>
+                    Coordinate atomic publication of complete
+                    forwarding generations.
+                </li>
+
+                <li>
+                    Record convergence timing and associate
+                    published state with topology events.
+                </li>
+            </ul>
+
+            <h3>My Contributions</h3>
+
+            <p>
+                I implemented the routing controller's event-processing
+                logic and the forwarding-table construction algorithm
+                using Java 21.
+            </p>
+
+            <p>
+                My responsibilities included lifecycle validation,
+                topology update coordination, predecessor-chain
+                traversal, next-hop derivation, generation tracking,
+                immutable forwarding-table construction, and
+                convergence timestamp collection.
+            </p>
+
+            <div class="contribution-grid">
+
+                <article class="detail-panel contribution-panel">
+
+                    <h4>My Implementation</h4>
+
+                    <ul class="case-list">
+                        <li>Routing controller event processing</li>
+                        <li>Forwarding-table construction</li>
+                        <li>Next-hop derivation</li>
+                        <li>Generation tracking</li>
+                        <li>Publication coordination</li>
+                        <li>Convergence timestamp collection</li>
+                    </ul>
+
+                </article>
+
+                <article class="detail-panel">
+
+                    <h4>Provided Infrastructure</h4>
+
+                    <ul class="case-list">
+                        <li>TCP server and message parsing</li>
+                        <li>Topology graph and snapshot types</li>
+                        <li>Dijkstra shortest-path solver</li>
+                        <li>Atomic forwarding store</li>
+                        <li>Routing and audit data types</li>
+                        <li>Testing and simulation utilities</li>
+                    </ul>
+
+                </article>
+
+            </div>
+
+            <h3>System Boundary</h3>
+
+            <p>
+                The system models routing convergence through a
+                centralized controller rather than a fully distributed
+                routing protocol. Topology changes are supplied through
+                simulated events, and forwarding decisions are
+                represented using router identifiers.
+            </p>
+
+            <p>
+                The implementation focuses on routing-state correctness,
+                consistency, and observability. Physical failure
+                detection, distributed routing advertisements,
+                IP-prefix forwarding, and actual packet delivery
+                are outside its scope.
+            </p>
+
+            <div class="scope-note">
+
+                <h4>Measurement Boundary</h4>
+
+                <p>
+                    Convergence measurements represent the interval
+                    between controller acceptance of a topology event
+                    and publication of the resulting forwarding
+                    snapshot, rather than end-to-end network
+                    recovery time.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- Section 2: Architecture and Tradeoffs -->
+        <section id="architecture" class="case-section">
+
+            <p class="section-number">02</p>
+
+            <h2>Architecture &amp; Tradeoffs</h2>
+
+            <h3>System Architecture</h3>
+
+            <p>
+                The system uses a centralized, event-driven routing
+                architecture. A Python topology simulator communicates
+                with a Java-based routing engine over TCP using JSON
+                messages representing topology initialization, link
+                failures, and link recoveries.
+            </p>
+
+            <p>
+                The routing controller processes each accepted event
+                through an ordered execution path. After applying the
+                topology change, it captures an immutable graph
+                snapshot, invokes the supplied Dijkstra shortest-path
+                solver for every router, constructs complete forwarding
+                tables, and coordinates publication of a new
+                forwarding generation.
+            </p>
+
+            <!-- Architecture Diagram -->
+            <figure class="diagram-panel">
+
+                <h4>Routing Engine Architecture</h4>
+
+                <svg class="architecture-diagram"
+                     viewBox="0 0 680 610"
+                     role="img"
+                     aria-labelledby="architecture-title architecture-desc">
+
+                    <title id="architecture-title">
+                        Routing engine architecture
+                    </title>
+
+                    <desc id="architecture-desc">
+                        Topology events pass from a Python simulator
+                        through a TCP server to a routing controller.
+                        The controller coordinates graph updates,
+                        shortest-path computation, forwarding-table
+                        construction, and atomic snapshot publication.
+                        Blue components represent my implementation.
+                    </desc>
+
+                    <defs>
+                        <marker id="architecture-arrow"
+                                markerWidth="8"
+                                markerHeight="8"
+                                refX="7"
+                                refY="4"
+                                orient="auto">
+
+                            <path d="M0,0 L8,4 L0,8 Z"
+                                  fill="#94a3b8"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Connecting arrows -->
+                    <g stroke="#94a3b8"
+                       stroke-width="2"
+                       fill="none"
+                       marker-end="url(#architecture-arrow)">
+
+                        <path d="M340 76 V104"/>
+                        <path d="M340 166 V194"/>
+                        <path d="M340 256 V284"/>
+                        <path d="M340 346 V374"/>
+                        <path d="M340 436 V464"/>
+                        <path d="M340 526 V554"/>
+
+                    </g>
+
+                    <!-- Provided simulator -->
+                    <rect x="100" y="14"
+                          width="480" height="62"
+                          rx="8"
+                          fill="#1e293b"
+                          stroke="#64748b"/>
+
+                    <text x="340" y="39"
+                          text-anchor="middle"
+                          fill="#f1f5f9"
+                          font-size="17">
+                        Python Topology Simulator
+                    </text>
+
+                    <text x="340" y="59"
+                          text-anchor="middle"
+                          fill="#b0bfd2"
+                          font-size="13">
+                        Initialization, failures, recovery
+                    </text>
+
+                    <!-- Provided TCP server -->
+                    <rect x="100" y="104"
+                          width="480" height="62"
+                          rx="8"
+                          fill="#1e293b"
+                          stroke="#64748b"/>
+
+                    <text x="340" y="129"
+                          text-anchor="middle"
+                          fill="#f1f5f9"
+                          font-size="17">
+                        TCP Server and Event Decoder
+                    </text>
+
+                    <text x="340" y="149"
+                          text-anchor="middle"
+                          fill="#b0bfd2"
+                          font-size="13">
+                        JSON messages and typed events
+                    </text>
+
+                    <!-- Implemented controller logic -->
+                    <rect x="100" y="194"
+                          width="480" height="62"
+                          rx="8"
+                          fill="#17365c"
+                          stroke="#60a5fa"
+                          stroke-width="2"/>
+
+                    <text x="340" y="219"
+                          text-anchor="middle"
+                          fill="#f1f5f9"
+                          font-size="17">
+                        Routing Controller
+                    </text>
+
+                    <text x="340" y="239"
+                          text-anchor="middle"
+                          fill="#bfdbfe"
+                          font-size="13">
+                        Event processing and coordination
+                    </text>
+
+                    <!-- Provided graph and solver -->
+                    <rect x="100" y="284"
+                          width="480" height="62"
+                          rx="8"
+                          fill="#1e293b"
+                          stroke="#64748b"/>
+
+                    <text x="340" y="309"
+                          text-anchor="middle"
+                          fill="#f1f5f9"
+                          font-size="17">
+                        Topology Graph and Dijkstra Solver
+                    </text>
+
+                    <text x="340" y="329"
+                          text-anchor="middle"
+                          fill="#b0bfd2"
+                          font-size="13">
+                        Immutable topology and shortest paths
+                    </text>
+
+                    <!-- Implemented forwarding builder -->
+                    <rect x="100" y="374"
+                          width="480" height="62"
+                          rx="8"
+                          fill="#17365c"
+                          stroke="#60a5fa"
+                          stroke-width="2"/>
+
+                    <text x="340" y="399"
+                          text-anchor="middle"
+                          fill="#f1f5f9"
+                          font-size="17">
+                        Forwarding Table Builder
+                    </text>
+
+                    <text x="340" y="419"
+                          text-anchor="middle"
+                          fill="#bfdbfe"
+                          font-size="13">
+                        Next hops, route costs, reachability
+                    </text>
+
+                    <!-- Provided publication infrastructure -->
+                    <rect x="100" y="464"
+                          width="480" height="62"
+                          rx="8"
+                          fill="#1e293b"
+                          stroke="#64748b"/>
+
+                    <text x="340" y="489"
+                          text-anchor="middle"
+                          fill="#f1f5f9"
+                          font-size="17">
+                        Forwarding Snapshot and Store
+                    </text>
+
+                    <text x="340" y="509"
+                          text-anchor="middle"
+                          fill="#b0bfd2"
+                          font-size="13">
+                        Immutable state and atomic replacement
+                    </text>
+
+                    <!-- Published output -->
+                    <rect x="100" y="554"
+                          width="480" height="46"
+                          rx="8"
+                          fill="#1e293b"
+                          stroke="#64748b"/>
+
+                    <text x="340" y="582"
+                          text-anchor="middle"
+                          fill="#f1f5f9"
+                          font-size="16">
+                        Published State and Audit Records
+                    </text>
+
+                </svg>
+
+                <div class="diagram-legend">
+
+                    <span>
+                        <span class="legend-swatch implemented"></span>
+                        My implementation
+                    </span>
+
+                    <span>
+                        <span class="legend-swatch provided"></span>
+                        Provided infrastructure
+                    </span>
+
+                </div>
+
+                <figcaption class="figure-caption">
+                    Logical processing flow. The routing controller
+                    coordinates the computation and publication stages.
+                    The graph, solver, and atomic store were provided
+                    infrastructure.
+                </figcaption>
+
+            </figure>
+
+            <h3>Forwarding-Table Construction</h3>
+
+            <p>
+                I implemented a forwarding-table construction algorithm
+                that converts shortest-path distances and predecessor
+                relationships into next-hop forwarding decisions.
+            </p>
+
+            <p>
+                For each reachable non-self destination, the algorithm
+                traverses the predecessor chain backward until it
+                identifies the first router after the source.
+                It preserves the total shortest-path cost and
+                explicitly represents self routes and unreachable
+                destinations.
+            </p>
+
+            <p>
+                Each constructed forwarding table is returned as
+                a fresh, unmodifiable map, preventing subsequent
+                computations from modifying previously returned
+                routing state.
+            </p>
+
+            <!-- Algorithm Explanation 1 -->
+            <article class="code-panel">
+
+                <div class="code-heading">
+                    <h4>Next-Hop Derivation</h4>
+                    <span>Algorithm Pseudocode</span>
+                </div>
+
+                <pre><code>FOR each destination:
+
+    IF destination is the source:
+        Record self route with cost 0
+
+    ELSE IF destination is unreachable:
+        Record unreachable route
+
+    ELSE:
+        Start at the destination
+
+        WHILE predecessor is not the source:
+            Move to the predecessor
+
+        Record the resulting first hop
+        Record the total shortest-path cost
+
+RETURN an unmodifiable forwarding table</code></pre>
+
+                <p class="code-explanation">
+                    The algorithm converts shortest-path predecessor
+                    relationships into the immediate forwarding
+                    decision required by the source router.
+                </p>
+
+            </article>
+
+            <h3>Consistency and Atomic Publication</h3>
+
+            <p>
+                I implemented the controller logic that coordinates
+                topology updates, route computation, forwarding-table
+                construction, and generation tracking.
+            </p>
+
+            <p>
+                All router tables are computed from the same immutable
+                topology snapshot. The controller assembles the complete
+                forwarding state before publishing it through the
+                provided atomic forwarding store.
+            </p>
+
+            <p>
+                The supplied synchronized event-processing boundary
+                prevents overlapping topology-event computations.
+                Concurrent readers can continue accessing the previous
+                complete forwarding generation while a replacement
+                is being constructed, without observing partially
+                published routing state.
+            </p>
+
+            <!-- Algorithm Explanation 2 -->
+            <article class="code-panel">
+
+                <div class="code-heading">
+                    <h4>All-Router Computation</h4>
+                    <span>Algorithm Pseudocode</span>
+                </div>
+
+                <pre><code>Capture one immutable topology snapshot
+
+Create an empty collection of forwarding tables
+
+FOR each source router in the snapshot:
+
+    Compute shortest paths from the source
+
+    Build the source's forwarding table
+
+    Add the completed table to the collection
+
+Finish computation before publication</code></pre>
+
+                <p class="code-explanation">
+                    Computing every router's forwarding table from
+                    the same topology snapshot prevents inconsistent
+                    inputs across a single forwarding generation.
+                </p>
+
+            </article>
+
+            <!-- Algorithm Explanation 3 -->
+            <article class="code-panel">
+
+                <div class="code-heading">
+                    <h4>Atomic Snapshot Publication</h4>
+                    <span>Algorithm Pseudocode</span>
+                </div>
+
+                <pre><code>Calculate the next generation number
+
+Create a complete immutable forwarding snapshot
+
+Publish the snapshot through the atomic store
+
+Record the publication timestamp
+
+Update the controller's generation
+
+Return the event's audit record</code></pre>
+
+                <p class="code-explanation">
+                    The controller publishes a complete replacement
+                    rather than modifying the currently visible
+                    forwarding tables one entry at a time.
+                </p>
+
+            </article>
+
+            <h3>Engineering Tradeoffs</h3>
+
+            <p>
+                The architecture prioritizes correctness, consistency,
+                and implementation simplicity over incremental
+                computation and parallel event processing.
+            </p>
+
+            <div class="table-wrapper">
+
+                <table class="case-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Design Decision</th>
+                            <th scope="col">Benefit</th>
+                            <th scope="col">Tradeoff</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Full route recomputation</td>
+                            <td>Simpler routing-state management</td>
+                            <td>Additional computation for small changes</td>
+                        </tr>
+
+                        <tr>
+                            <td>Synchronized event processing</td>
+                            <td>Ordered, non-overlapping updates</td>
+                            <td>Limited event-processing concurrency</td>
+                        </tr>
+
+                        <tr>
+                            <td>Immutable topology snapshots</td>
+                            <td>Consistent computation inputs</td>
+                            <td>Additional copying and allocation</td>
+                        </tr>
+
+                        <tr>
+                            <td>Atomic snapshot publication</td>
+                            <td>Complete forwarding-state visibility</td>
+                            <td>Complete replacement state must be built</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <h3>Observability</h3>
+
+            <p>
+                The controller records timestamps at event acceptance,
+                computation start, computation completion, and
+                forwarding-state publication.
+            </p>
+
+            <p>
+                These measurements distinguish route computation
+                and table construction from the broader
+                acceptance-to-publication interval. Each audit record
+                associates the topology event with its published
+                generation, allowing routing-state transitions to
+                be examined and verified.
+            </p>
+
+            <!-- Convergence Timeline -->
+            <figure class="diagram-panel">
+
+                <h4>Controller Convergence Timeline</h4>
+
+                <svg class="timeline-diagram"
+                     viewBox="0 0 720 220"
+                     role="img"
+                     aria-labelledby="timeline-title timeline-desc">
+
+                    <title id="timeline-title">
+                        Controller convergence measurement timeline
+                    </title>
+
+                    <desc id="timeline-desc">
+                        Four timestamps mark event acceptance,
+                        computation start, computation completion,
+                        and forwarding-state publication.
+                        Computation duration is a subset of the
+                        complete acceptance-to-publication interval.
+                    </desc>
+
+                    <!-- Stage bars -->
+                    <rect x="60" y="70"
+                          width="180" height="30"
+                          rx="4" fill="#475569"/>
+
+                    <rect x="240" y="70"
+                          width="250" height="30"
+                          fill="#2563eb"/>
+
+                    <rect x="490" y="70"
+                          width="170" height="30"
+                          rx="4" fill="#15803d"/>
+
+                    <g fill="#ffffff"
+                       font-size="13"
+                       text-anchor="middle">
+
+                        <text x="150" y="89">
+                            Topology Update
+                        </text>
+
+                        <text x="365" y="89">
+                            Compute and Build
+                        </text>
+
+                        <text x="575" y="89">
+                            Publish
+                        </text>
+
+                    </g>
+
+                    <!-- Timestamp markers -->
+                    <g stroke="#cbd5e1" stroke-width="1.5">
+                        <path d="M60 52 V108"/>
+                        <path d="M240 52 V108"/>
+                        <path d="M490 52 V108"/>
+                        <path d="M660 52 V108"/>
+                    </g>
+
+                    <g fill="#f1f5f9"
+                       font-size="13"
+                       text-anchor="middle">
+
+                        <text x="60" y="20">
+                            <tspan x="60">Event</tspan>
+                            <tspan x="60" dy="16">Accepted</tspan>
+                        </text>
+
+                        <text x="240" y="20">
+                            <tspan x="240">Compute</tspan>
+                            <tspan x="240" dy="16">Started</tspan>
+                        </text>
+
+                        <text x="490" y="20">
+                            <tspan x="490">Compute</tspan>
+                            <tspan x="490" dy="16">Finished</tspan>
+                        </text>
+
+                        <text x="660" y="20">
+                            <tspan x="660">Snapshot</tspan>
+                            <tspan x="660" dy="16">Published</tspan>
+                        </text>
+
+                    </g>
+
+                    <!-- Computation interval -->
+                    <path d="M240 122 V137 H490 V122"
+                          fill="none"
+                          stroke="#60a5fa"
+                          stroke-width="2"/>
+
+                    <text x="365" y="158"
+                          fill="#93c5fd"
+                          font-size="14"
+                          text-anchor="middle">
+                        Computation Duration
+                    </text>
+
+                    <!-- Complete convergence interval -->
+                    <path d="M60 175 V188 H660 V175"
+                          fill="none"
+                          stroke="#4ade80"
+                          stroke-width="2"/>
+
+                    <text x="360" y="210"
+                          fill="#86efac"
+                          font-size="14"
+                          text-anchor="middle">
+                        Acceptance-to-Publication Interval
+                    </text>
+
+                </svg>
+
+                <figcaption class="figure-caption">
+                    Conceptual timing diagram, not drawn to measured
+                    time scale. The interval excludes physical failure
+                    detection, network dissemination, and actual
+                    packet delivery.
+                </figcaption>
+
+            </figure>
+
+        </section>
+
+        <!-- Section 3: Verification and Debugging -->
+        <section id="verification" class="case-section">
+
+            <p class="section-number">03</p>
+
+            <h2>Verification &amp; Debugging</h2>
+
+            <h3>Component-Level Testing</h3>
+
+            <p>
+                The supplied Java test suite contains nine focused
+                forwarding-table test cases covering algorithmic
+                correctness and forwarding-state behavior.
+            </p>
+
+            <div class="detail-panel">
+
+                <h4>Focused Test Coverage</h4>
+
+                <ul class="check-list">
+                    <li>Self routes</li>
+                    <li>Direct-neighbor routes</li>
+                    <li>Multi-hop forwarding</li>
+                    <li>Unreachable destinations</li>
+                    <li>Forwarding-table completeness</li>
+                    <li>Equal-cost path selection</li>
+                    <li>Large route costs</li>
+                    <li>Forwarding-table immutability</li>
+                    <li>Independent table reconstruction</li>
+                </ul>
+
+            </div>
+
+            <p>
+                These tests isolate forwarding-table construction
+                from the networking infrastructure, allowing
+                algorithmic correctness to be evaluated independently
+                of TCP communication and controller behavior.
+            </p>
+
+            <h3>Integration Testing</h3>
+
+            <p>
+                A supplied Python topology simulator validates the
+                complete routing engine through TCP-based communication.
+                The simulator independently computes expected
+                shortest-path distances using Floyd&ndash;Warshall
+                and compares them against the forwarding tables
+                produced by the Java engine.
+            </p>
+
+            <p>
+                The integration scenarios cover initialization,
+                link failures, network partitions, recovery,
+                repeated topology events, link-cost changes,
+                invalid-request rejection, and TCP message framing.
+            </p>
+
+            <p>
+                Across seven forwarding generations, the simulator
+                checks every source-destination combination within
+                a five-router topology. It also verifies generation
+                consistency, event identifiers, timestamp ordering,
+                and convergence interval calculations.
+            </p>
+
+            <div class="detail-panel">
+
+                <h4>Integration Test Coverage</h4>
+
+                <ul class="check-list">
+                    <li>Initial topology processing</li>
+                    <li>Link failure and route replacement</li>
+                    <li>Network partition and unreachable routes</li>
+                    <li>Link recovery</li>
+                    <li>Repeated topology events</li>
+                    <li>Link-cost changes</li>
+                    <li>Generation consistency</li>
+                    <li>Timestamp ordering and elapsed time</li>
+                    <li>Invalid-request rejection</li>
+                    <li>TCP message framing</li>
+                </ul>
+
+            </div>
+
+            <h3>Debugging Methodology</h3>
+
+            <p>
+                The system's architecture supports isolating failures
+                at distinct processing stages: topology updates,
+                shortest-path computation, forwarding-table
+                construction, and snapshot publication.
+            </p>
+
+            <p>
+                Predecessor-chain inspection can identify incorrect
+                next-hop decisions, while generation tracking and
+                audit records allow topology events to be correlated
+                with installed forwarding state.
+            </p>
+
+            <div class="table-wrapper">
+
+                <table class="case-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Potential Issue</th>
+                            <th scope="col">Diagnostic Approach</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Incorrect next hop</td>
+                            <td>Inspect predecessor-chain traversal</td>
+                        </tr>
+
+                        <tr>
+                            <td>Incorrect route cost</td>
+                            <td>Compare against shortest-path distances</td>
+                        </tr>
+
+                        <tr>
+                            <td>Missing unreachable route</td>
+                            <td>Check destination coverage and reachability</td>
+                        </tr>
+
+                        <tr>
+                            <td>Inconsistent forwarding state</td>
+                            <td>Inspect topology snapshots and publication</td>
+                        </tr>
+
+                        <tr>
+                            <td>Incorrect generation</td>
+                            <td>Correlate accepted events with audit records</td>
+                        </tr>
+
+                        <tr>
+                            <td>Incorrect convergence interval</td>
+                            <td>Verify timestamp ordering and calculation</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <h3>Verification Results</h3>
+
+            <div class="validation-panel">
+
+                <p class="validation-status">
+                    <span aria-hidden="true">&#10003;</span>
+                    All instructor grading tests passed
+                </p>
+
+                <p>
+                    The supplied verification infrastructure covers
+                    forwarding correctness, topology transitions,
+                    unreachable destinations, state consistency,
+                    and recovery behavior.
+                </p>
+
+                <p>
+                    These checks support the implementation's
+                    correctness within the centralized simulation
+                    environment, without implying production-scale
+                    network validation or physical network recovery
+                    guarantees.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- Section 4: Concrete Evidence -->
+        <section id="evidence" class="case-section">
+
+            <p class="section-number">04</p>
+
+            <h2>Concrete Evidence</h2>
+
+            <h3>Interactive Routing Convergence Demonstration</h3>
+
+            <p>
+                The following demonstration illustrates how changes
+                to a five-router network affect forwarding decisions
+                from router R1 to router R3.
+            </p>
+
+            <p>
+                Step through topology initialization, link failures,
+                a network partition, and subsequent recovery to
+                examine changes in next-hop selection, route cost,
+                and reachability.
+            </p>
+
+            <!-- Interactive Routing Demonstration -->
+            <div class="demo-panel" id="routing-demo">
+
+                <div class="demo-header">
+
+                    <p class="demo-label">
+                        Interactive Routing Demonstration
+                    </p>
+
+                    <button type="button"
+                            class="demo-button secondary"
+                            id="routing-reset">
+                        Reset
+                    </button>
+
+                </div>
+
+                <label for="routing-generation">
+                    Select a forwarding generation
+                </label>
+
+                <select id="routing-generation"
+                        class="demo-select">
+
+                    <option value="0">
+                        Generation 1 - Initial Topology
+                    </option>
+
+                    <option value="1">
+                        Generation 2 - Link Failure
+                    </option>
+
+                    <option value="2">
+                        Generation 3 - Network Partition
+                    </option>
+
+                    <option value="3">
+                        Generation 4 - Partial Recovery
+                    </option>
+
+                    <option value="4">
+                        Generation 5 - Full Recovery
+                    </option>
+
+                </select>
+
+                <p id="routing-step" class="demo-step">
+                    Generation 1 of 5
+                </p>
+
+                <!-- Network Topology -->
+                <svg id="routing-topology"
+                     class="topology-diagram"
+                     viewBox="0 0 640 340"
+                     role="img"
+                     aria-labelledby="topology-title topology-desc">
+
+                    <title id="topology-title">
+                        Five-router network topology
+                    </title>
+
+                    <desc id="topology-desc">
+                        The initial shortest path from R1 to R3
+                        passes through R4 and R5 with a total
+                        cost of 25.
+                    </desc>
+
+                    <!-- Network links -->
+                    <g stroke-width="4"
+                       stroke-linecap="round">
+
+                        <line id="link-r1-r2"
+                              x1="90" y1="80"
+                              x2="320" y2="80"
+                              stroke="#64748b"/>
+
+                        <line id="link-r2-r3"
+                              x1="320" y1="80"
+                              x2="550" y2="80"
+                              stroke="#64748b"/>
+
+                        <line id="link-r1-r4"
+                              x1="90" y1="80"
+                              x2="160" y2="260"
+                              stroke="#4ade80"/>
+
+                        <line id="link-r4-r5"
+                              x1="160" y1="260"
+                              x2="480" y2="260"
+                              stroke="#4ade80"/>
+
+                        <line id="link-r5-r3"
+                              x1="480" y1="260"
+                              x2="550" y2="80"
+                              stroke="#4ade80"/>
+
+                    </g>
+
+                    <!-- Link costs -->
+                    <g fill="#f1f5f9"
+                       font-size="16"
+                       text-anchor="middle">
+
+                        <text x="205" y="65">10</text>
+                        <text x="435" y="65">20</text>
+                        <text x="103" y="178">5</text>
+                        <text x="320" y="246">15</text>
+                        <text x="537" y="178">5</text>
+
+                    </g>
+
+                    <!-- Router nodes -->
+                    <g stroke-width="2">
+
+                        <circle cx="90" cy="80" r="32"
+                                fill="#17365c"
+                                stroke="#60a5fa"/>
+
+                        <circle cx="320" cy="80" r="32"
+                                fill="#1e293b"
+                                stroke="#94a3b8"/>
+
+                        <circle cx="550" cy="80" r="32"
+                                fill="#17365c"
+                                stroke="#60a5fa"/>
+
+                        <circle cx="160" cy="260" r="32"
+                                fill="#1e293b"
+                                stroke="#94a3b8"/>
+
+                        <circle cx="480" cy="260" r="32"
+                                fill="#1e293b"
+                                stroke="#94a3b8"/>
+
+                    </g>
+
+                    <!-- Router labels -->
+                    <g fill="#f1f5f9"
+                       font-size="18"
+                       font-weight="bold"
+                       text-anchor="middle">
+
+                        <text x="90" y="86">R1</text>
+                        <text x="320" y="86">R2</text>
+                        <text x="550" y="86">R3</text>
+                        <text x="160" y="266">R4</text>
+                        <text x="480" y="266">R5</text>
+
+                    </g>
+
+                    <g fill="#93c5fd"
+                       font-size="13"
+                       text-anchor="middle">
+
+                        <text x="90" y="130">Source</text>
+                        <text x="550" y="130">Destination</text>
+
+                    </g>
+
+                </svg>
+
+                <!-- Network Legend -->
+                <div class="diagram-legend">
+
+                    <span>
+                        <span class="legend-line active"></span>
+                        Selected route
+                    </span>
+
+                    <span>
+                        <span class="legend-line available"></span>
+                        Available link
+                    </span>
+
+                    <span>
+                        <span class="legend-line failed"></span>
+                        Failed link
+                    </span>
+
+                </div>
+
+                <!-- Forwarding Decision -->
+                <div class="route-metrics"
+                     aria-live="polite">
+
+                    <div class="metric">
+                        <span>Next Hop</span>
+                        <strong id="routing-next-hop">R4</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Total Cost</span>
+                        <strong id="routing-cost">25</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Reachability</span>
+                        <strong id="routing-reachability"
+                                class="reachable">
+                            Reachable
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div class="demo-explanation"
+                     aria-live="polite">
+
+                    <h4 id="routing-event">
+                        Initial Topology
+                    </h4>
+
+                    <p id="routing-path">
+                        R1 &rarr; R4 &rarr; R5 &rarr; R3
+                    </p>
+
+                    <p id="routing-description">
+                        All network links are available. The
+                        shortest route from R1 to R3 passes
+                        through R4 and R5 with a total cost
+                        of 25.
+                    </p>
+
+                </div>
+
+                <!-- Demonstration Controls -->
+                <div class="demo-controls">
+
+                    <button type="button"
+                            id="routing-prev"
+                            class="demo-button secondary"
+                            disabled>
+                        &larr; Previous
+                    </button>
+
+                    <button type="button"
+                            id="routing-next"
+                            class="demo-button">
+                        Next Event &rarr;
+                    </button>
+
+                </div>
+
+                <noscript>
+                    <p>
+                        JavaScript is required to interact with
+                        this demonstration. The initial topology
+                        and expected forwarding decisions remain
+                        available on this page.
+                    </p>
+                </noscript>
+
+                <p class="figure-caption">
+                    Illustrative demonstration based on the project's
+                    five-router tutorial topology. This visualization
+                    does not execute the original Java routing engine
+                    or represent a newly captured execution trace.
+                </p>
+
+            </div>
+
+            <h3>Expected Forwarding-State Transitions</h3>
+
+            <p>
+                The following table summarizes the expected routing
+                decisions represented in the demonstration.
+            </p>
+
+            <div class="table-wrapper">
+
+                <table class="case-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Generation</th>
+                            <th scope="col">Topology Event</th>
+                            <th scope="col">Next Hop</th>
+                            <th scope="col">Cost</th>
+                            <th scope="col">Reachability</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>1</td>
+                            <td>Initial topology</td>
+                            <td>R4</td>
+                            <td>25</td>
+                            <td class="reachable">Reachable</td>
+                        </tr>
+
+                        <tr>
+                            <td>2</td>
+                            <td>R4-R5 link fails</td>
+                            <td>R2</td>
+                            <td>30</td>
+                            <td class="reachable">Reachable</td>
+                        </tr>
+
+                        <tr>
+                            <td>3</td>
+                            <td>R2-R3 link fails</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                            <td class="unreachable">Unreachable</td>
+                        </tr>
+
+                        <tr>
+                            <td>4</td>
+                            <td>R4-R5 link recovers</td>
+                            <td>R4</td>
+                            <td>25</td>
+                            <td class="reachable">Reachable</td>
+                        </tr>
+
+                        <tr>
+                            <td>5</td>
+                            <td>R2-R3 link recovers</td>
+                            <td>R4</td>
+                            <td>25</td>
+                            <td class="reachable">Reachable</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="figure-caption">
+                Expected results derived from the tutorial topology
+                and its configured link costs.
+            </p>
+
+        </section>
+
+        <!-- Section 5: Key Takeaways -->
+        <section id="takeaways" class="case-section">
+
+            <p class="section-number">05</p>
+
+            <h2>Key Takeaways</h2>
+
+            <p>
+                This project demonstrates my ability to integrate
+                graph algorithms, network routing concepts, and
+                consistent state-management techniques within
+                a larger software system.
+            </p>
+
+            <p>
+                Implementing the routing controller and forwarding-table
+                builder reinforced the importance of separating
+                computation from publication, maintaining consistent
+                inputs across related operations, and explicitly
+                handling failure conditions.
+            </p>
+
+            <p>
+                The project also demonstrates how observability and
+                structured verification can support system correctness.
+                Generation tracking and event-linked timing records
+                provide a foundation for understanding routing-state
+                transitions and diagnosing inconsistencies.
+            </p>
+
+            <h3>Potential Future Improvements</h3>
+
+            <ul class="case-list">
+
+                <li>
+                    Explore incremental shortest-path computation
+                    to reduce unnecessary recomputation.
+                </li>
+
+                <li>
+                    Evaluate scalability across larger and more
+                    complex network topologies.
+                </li>
+
+                <li>
+                    Investigate asynchronous computation with
+                    safeguards against stale-state publication.
+                </li>
+
+                <li>
+                    Extend convergence analysis to distributed
+                    routing environments.
+                </li>
+
+            </ul>
+
+            <p>
+                These improvements represent potential extensions
+                beyond the current centralized simulation architecture.
+            </p>
+
+        </section>
+
+        <!-- Project Navigation -->
+        <nav class="case-navigation"
+             aria-label="Project navigation">
+
+            <a class="button secondary"
+               href="../index.html#projects">
+                &larr; All Projects
+            </a>
+
+            <a class="next-project"
+               href="reliable-udp.html">
+
+                <span>Next Project</span>
+
+                <strong>
+                    Reliable UDP File Transfer Engine &rarr;
+                </strong>
+
+            </a>
+
+        </nav>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Christopher Binaley. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

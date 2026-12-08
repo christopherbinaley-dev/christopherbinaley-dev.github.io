@@ -1,0 +1,2339 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Engineering case study by Christopher Binaley covering reliable UDP file transfer, sliding-window transmission, congestion control, and adaptive retransmission timing.">
+
+    <title>Reliable UDP File Transfer Engine | Christopher Binaley</title>
+
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../css/case-study.css">
+
+    <script src="../js/transport-demo.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <header>
+        <nav class="navbar" aria-label="Main navigation">
+
+            <a class="logo" href="../index.html">
+                Christopher Binaley
+            </a>
+
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="../index.html#about">About</a>
+                <a href="../index.html#skills">Skills</a>
+                <a href="../index.html#projects">Projects</a>
+                <a href="../index.html#contact">Contact</a>
+            </div>
+
+        </nav>
+    </header>
+
+    <main class="case-study">
+
+        <!-- Case Study Introduction -->
+        <section class="case-hero">
+
+            <a class="back-link" href="../index.html#projects">
+                &larr; Back to Projects
+            </a>
+
+            <p class="case-eyebrow">
+                Engineering Case Study 02
+            </p>
+
+            <h1>Reliable UDP File Transfer Engine</h1>
+
+            <p class="case-meta">
+                CSC 138 &mdash; Computer Networks | Fall 2026
+            </p>
+
+            <p class="case-description">
+                A Java-based reliable file transfer engine built over UDP,
+                featuring sliding-window transmission, adaptive
+                retransmission timeouts, congestion control, and
+                packet-loss recovery under simulated network impairments.
+            </p>
+
+            <div class="project-tags">
+                <span>Java 21</span>
+                <span>UDP</span>
+                <span>Concurrency</span>
+                <span>Congestion Control</span>
+                <span>Reliable Transport</span>
+            </div>
+
+            <!-- Project Validation Summary -->
+            <div class="validation-panel">
+
+                <p class="validation-label">
+                    Project Validation
+                </p>
+
+                <p class="validation-status">
+                    <span aria-hidden="true">&#10003;</span>
+                    All grading tests passed
+                </p>
+
+                <p class="validation-caption">
+                    Instructor evaluation | Fall 2026
+                </p>
+
+                <div class="metrics-grid">
+
+                    <div class="metric">
+                        <strong>8</strong>
+                        <span>Core sender methods implemented</span>
+                    </div>
+
+                    <div class="metric">
+                        <strong>2</strong>
+                        <span>Packet-loss recovery mechanisms</span>
+                    </div>
+
+                    <div class="metric">
+                        <strong>2</strong>
+                        <span>Concurrent execution paths</span>
+                    </div>
+
+                </div>
+
+                <p class="figure-caption">
+                    Figures describe the implementation architecture,
+                    not performance benchmarks or grading test counts.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- Table of Contents -->
+        <nav class="case-contents" aria-label="Case study contents">
+
+            <h2>On This Page</h2>
+
+            <ol>
+                <li>
+                    <a href="#problem">
+                        Problem &amp; Boundary
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#architecture">
+                        Architecture &amp; Tradeoffs
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#verification">
+                        Verification &amp; Debugging
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#evidence">
+                        Concrete Evidence
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#takeaways">
+                        Key Takeaways
+                    </a>
+                </li>
+            </ol>
+
+        </nav>
+
+        <!-- Section 1: Problem and Boundary -->
+        <section id="problem" class="case-section">
+
+            <p class="section-number">01</p>
+
+            <h2>Problem &amp; Boundary</h2>
+
+            <h3>Engineering Problem</h3>
+
+            <p>
+                UDP provides lightweight datagram communication but
+                does not inherently guarantee reliable delivery,
+                packet ordering, retransmission, or congestion control.
+                These limitations create challenges when transferring
+                files across networks experiencing packet loss,
+                latency, and reordering.
+            </p>
+
+            <p>
+                This project addresses those challenges by implementing
+                sender-side reliability and congestion-control
+                mechanisms within a UDP-based file transfer system.
+            </p>
+
+            <p>
+                The primary engineering challenge was coordinating
+                transmission, acknowledgment processing,
+                retransmission timers, and congestion-window
+                management while maintaining consistent transport
+                state across concurrent operations.
+            </p>
+
+            <h3>Project Objectives</h3>
+
+            <ul class="case-list">
+
+                <li>
+                    Implement reliable file delivery over UDP
+                    using Go-Back-N recovery.
+                </li>
+
+                <li>
+                    Support multiple outstanding segments through
+                    sliding-window transmission.
+                </li>
+
+                <li>
+                    Process cumulative acknowledgments and track
+                    outstanding data.
+                </li>
+
+                <li>
+                    Adapt retransmission timeouts using observed
+                    round-trip times.
+                </li>
+
+                <li>
+                    Adjust congestion-window size in response
+                    to acknowledgments and packet loss.
+                </li>
+
+                <li>
+                    Support timeout-based recovery and
+                    fast retransmission.
+                </li>
+
+                <li>
+                    Maintain consistent sender state across
+                    concurrent operations.
+                </li>
+
+                <li>
+                    Provide observable transport events for
+                    verification and debugging.
+                </li>
+
+            </ul>
+
+            <h3>My Contributions</h3>
+
+            <p>
+                I implemented the core sender-side transport
+                state machine using Java 21.
+            </p>
+
+            <p>
+                My responsibilities included sliding-window
+                transmission, acknowledgment classification,
+                duplicate acknowledgment tracking, fast
+                retransmission, timeout-based recovery,
+                congestion-window management, round-trip time
+                estimation, and retransmission timer management.
+            </p>
+
+            <div class="contribution-grid">
+
+                <article class="detail-panel contribution-panel">
+
+                    <h4>My Implementation</h4>
+
+                    <ul class="case-list">
+                        <li>Sliding-window transmission</li>
+                        <li>Acknowledgment classification</li>
+                        <li>Cumulative acknowledgment processing</li>
+                        <li>Duplicate acknowledgment tracking</li>
+                        <li>Fast retransmission</li>
+                        <li>Timeout-based recovery</li>
+                        <li>Congestion-window management</li>
+                        <li>Adaptive RTT and RTO estimation</li>
+                    </ul>
+
+                </article>
+
+                <article class="detail-panel">
+
+                    <h4>Provided Infrastructure</h4>
+
+                    <ul class="case-list">
+                        <li>File preparation and segmentation</li>
+                        <li>UDP socket communication</li>
+                        <li>Packet construction and parsing</li>
+                        <li>Go-Back-N receiver</li>
+                        <li>Thread lifecycle and synchronization</li>
+                        <li>Network impairment simulator</li>
+                        <li>Logging and statistics helpers</li>
+                        <li>Transfer verification utilities</li>
+                    </ul>
+
+                </article>
+
+            </div>
+
+            <h3>System Boundary</h3>
+
+            <p>
+                The system implements a specialized reliable file
+                transfer protocol over UDP rather than a complete
+                TCP implementation.
+            </p>
+
+            <p>
+                The sender operates alongside a provided Go-Back-N
+                receiver within a simulated network environment
+                supporting packet loss, latency, reordering,
+                and bandwidth limitations.
+            </p>
+
+            <p>
+                The implementation focuses on reliable delivery,
+                adaptive transmission behavior, congestion control,
+                and transport-state consistency.
+            </p>
+
+            <div class="scope-note">
+
+                <h4>Protocol Scope</h4>
+
+                <p>
+                    Full TCP connection management, selective
+                    acknowledgments, receiver-advertised flow control,
+                    encryption, and production-scale network
+                    validation are outside the project's scope.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- Section 2: Architecture and Tradeoffs -->
+        <section id="architecture" class="case-section">
+
+            <p class="section-number">02</p>
+
+            <h2>Architecture &amp; Tradeoffs</h2>
+
+            <h3>System Architecture</h3>
+
+            <p>
+                The system consists of a Java-based sender,
+                a network impairment simulator, and a Go-Back-N
+                receiver communicating over UDP.
+            </p>
+
+            <p>
+                The simulator introduces configurable packet loss,
+                latency, reordering, and bandwidth limitations.
+                The receiver accepts segments in order and returns
+                cumulative acknowledgments.
+            </p>
+
+            <p>
+                I implemented the sender-side transport logic
+                responsible for coordinating transmission,
+                acknowledgment processing, loss recovery,
+                congestion control, and adaptive retransmission
+                timing.
+            </p>
+
+            <!-- Sender Architecture Diagram -->
+            <figure class="diagram-panel">
+
+                <h4>Reliable Transport Architecture</h4>
+
+                <svg class="architecture-diagram"
+                     viewBox="0 0 720 690"
+                     role="img"
+                     aria-labelledby="transport-architecture-title transport-architecture-desc">
+
+                    <title id="transport-architecture-title">
+                        Reliable UDP transport architecture
+                    </title>
+
+                    <desc id="transport-architecture-desc">
+                        A Java sender contains transmission logic
+                        and acknowledgment processing logic that
+                        coordinate through synchronized shared state.
+                        DATA packets travel through a network
+                        impairment simulator to a Go-Back-N receiver.
+                        Cumulative acknowledgments return to the sender.
+                    </desc>
+
+                    <defs>
+
+                        <marker id="transport-arrow"
+                                markerWidth="8"
+                                markerHeight="8"
+                                refX="7"
+                                refY="4"
+                                orient="auto">
+
+                            <path d="M0,0 L8,4 L0,8 Z"
+                                  fill="#94a3b8"/>
+
+                        </marker>
+
+                        <marker id="data-arrow"
+                                markerWidth="8"
+                                markerHeight="8"
+                                refX="7"
+                                refY="4"
+                                orient="auto">
+
+                            <path d="M0,0 L8,4 L0,8 Z"
+                                  fill="#60a5fa"/>
+
+                        </marker>
+
+                        <marker id="ack-arrow"
+                                markerWidth="8"
+                                markerHeight="8"
+                                refX="7"
+                                refY="4"
+                                orient="auto">
+
+                            <path d="M0,0 L8,4 L0,8 Z"
+                                  fill="#4ade80"/>
+
+                        </marker>
+
+                    </defs>
+
+                    <!-- Sender boundary -->
+                    <rect x="40" y="15"
+                          width="640" height="370"
+                          rx="12"
+                          fill="#0f172a"
+                          stroke="#64748b"
+                          stroke-dasharray="7 5"/>
+
+                    <text x="360" y="43"
+                          text-anchor="middle"
+                          fill="#f1f5f9"
+                          font-size="19"
+                          font-weight="bold">
+                        Java Sender
+                    </text>
+
+                    <!-- File preparation -->
+                    <rect x="170" y="62"
+                          width="380" height="55"
+                          rx="7"
+                          fill="#1e293b"
+                          stroke="#64748b"/>
+
+                    <text x="360" y="85"
+                          text-anchor="middle"
+                          fill="#f1f5f9"
+                          font-size="16">
+                        File Preparation and Segmentation
+                    </text>
+
+                    <text x="360" y="103"
+                          text-anchor="middle"
+                          fill="#b0bfd2"
+                          font-size="12">
+                        Provided infrastructure
+                    </text>
+
+                    <!-- File preparation arrow -->
+                    <path d="M360 117 V131 H210 V145"
+                          fill="none"
+                          stroke="#94a3b8"
+                          stroke-width="2"
+                          marker-end="url(#transport-arrow)"/>
+
+                    <!-- Transmission logic -->
+                    <rect x="65" y="145"
+                          width="290" height="90"
+                          rx="8"
+                          fill="#17365c"
+                          stroke="#60a5fa"
+                          stroke-width="2"/>
+
+                    <text x="210" y="168"
+                          text-anchor="middle"
+                          fill="#f1f5f9"
+                          font-size="16"
+                          font-weight="bold">
+                        Transmission Logic
+                    </text>
+
+                    <text x="210" y="190"
+                          text-anchor="middle"
+                          fill="#bfdbfe"
+                          font-size="13">
+                        Main sender thread
+                    </text>
+
+                    <text x="210" y="212"
+                          text-anchor="middle"
+                          fill="#bfdbfe"
+                          font-size="12">
+                        Window filling and timeout recovery
+                    </text>
+
+                    <!-- ACK processing logic -->
+                    <rect x="365" y="145"
+                          width="290" height="90"
+                          rx="8"
+                          fill="#17365c"
+                          stroke="#60a5fa"
+                          stroke-width="2"/>
+
+                    <text x="510" y="168"
+                          text-anchor="middle"
+                          fill="#f1f5f9"
+                          font-size="16"
+                          font-weight="bold">
+                        ACK Processing Logic
+                    </text>
+
+                    <text x="510" y="190"
+                          text-anchor="middle"
+                          fill="#bfdbfe"
+                          font-size="13">
+                        ACK reader thread
+                    </text>
+
+                    <text x="510" y="212"
+                          text-anchor="middle"
+                          fill="#bfdbfe"
+                          font-size="12">
+                        ACK handling, RTT and window growth
+                    </text>
+
+                    <!-- Shared state arrows -->
+                    <g fill="none"
+                       stroke="#94a3b8"
+                       stroke-width="2"
+                       marker-end="url(#transport-arrow)">
+
+                        <path d="M210 235 V253"/>
+                        <path d="M510 235 V253"/>
+
+                    </g>
+
+                    <!-- Shared state -->
+                    <rect x="65" y="253"
+                          width="590" height="66"
+                          rx="8"
+                          fill="#17365c"
+                          stroke="#60a5fa"/>
+
+                    <text x="360" y="277"
+                          text-anchor="middle"
+                          fill="#f1f5f9"
+                          font-size="16">
+                        Shared Transport State
+                    </text>
+
+                    <text x="360" y="296"
+                          text-anchor="middle"
+                          fill="#bfdbfe"
+                          font-size="13">
+                        Sequence numbers, congestion window, RTT, RTO
+                    </text>
+
+                    <text x="360" y="311"
+                          text-anchor="middle"
+                          fill="#b0bfd2"
+                          font-size="11">
+                        Protected by the provided synchronization boundary
+                    </text>
+
+                    <!-- UDP socket -->
+                    <rect x="170" y="337"
+                          width="380" height="34"
+                          rx="6"
+                          fill="#1e293b"
+                          stroke="#64748b"/>
+
+                    <text x="360" y="359"
+                          text-anchor="middle"
+                          fill="#f1f5f9"
+                          font-size="15">
+                        UDP Socket and Packet I/O
+                    </text>
+
+                    <!-- Internal packet paths -->
+                    <path d="M210 319 V337"
+                          fill="none"
+                          stroke="#60a5fa"
+                          stroke-width="2"
+                          marker-end="url(#data-arrow)"/>
+
+                    <path d="M510 337 V319"
+                          fill="none"
+                          stroke="#4ade80"
+                          stroke-width="2"
+                          marker-end="url(#ack-arrow)"/>
+
+                    <!-- DATA path -->
+                    <path d="M270 371 V455"
+                          fill="none"
+                          stroke="#60a5fa"
+                          stroke-width="3"
+                          marker-end="url(#data-arrow)"/>
+
+                    <text x="250" y="421"
+                          text-anchor="end"
+                          fill="#93c5fd"
+                          font-size="14">
+                        DATA
+                    </text>
+
+                    <!-- ACK path -->
+                    <path d="M450 455 V371"
+                          fill="none"
+                          stroke="#4ade80"
+                          stroke-width="3"
+                          marker-end="url(#ack-arrow)"/>
+
+                    <text x="470" y="421"
+                          fill="#86efac"
+                          font-size="14">
+                        ACK
+                    </text>
+
+                    <!-- Network impairment simulator -->
+                    <rect x="100" y="455"
+                          width="520" height="85"
+                          rx="8"
+                          fill="#1e293b"
+                          stroke="#64748b"/>
+
+                    <text x="360" y="482"
+                          text-anchor="middle"
+                          fill="#f1f5f9"
+                          font-size="17">
+                        Network Impairment Simulator
+                    </text>
+
+                    <text x="360" y="506"
+                          text-anchor="middle"
+                          fill="#b0bfd2"
+                          font-size="13">
+                        Packet loss, latency, reordering, bandwidth limits
+                    </text>
+
+                    <text x="360" y="525"
+                          text-anchor="middle"
+                          fill="#b0bfd2"
+                          font-size="12">
+                        Configurable DATA and ACK impairments
+                    </text>
+
+                    <!-- Receiver packet paths -->
+                    <path d="M270 540 V598"
+                          fill="none"
+                          stroke="#60a5fa"
+                          stroke-width="3"
+                          marker-end="url(#data-arrow)"/>
+
+                    <path d="M450 598 V540"
+                          fill="none"
+                          stroke="#4ade80"
+                          stroke-width="3"
+                          marker-end="url(#ack-arrow)"/>
+
+                    <text x="250" y="573"
+                          text-anchor="end"
+                          fill="#93c5fd"
+                          font-size="13">
+                        DATA
+                    </text>
+
+                    <text x="470" y="573"
+                          fill="#86efac"
+                          font-size="13">
+                        ACK
+                    </text>
+
+                    <!-- Receiver -->
+                    <rect x="100" y="598"
+                          width="520" height="75"
+                          rx="8"
+                          fill="#1e293b"
+                          stroke="#64748b"/>
+
+                    <text x="360" y="626"
+                          text-anchor="middle"
+                          fill="#f1f5f9"
+                          font-size="17">
+                        Go-Back-N Receiver
+                    </text>
+
+                    <text x="360" y="649"
+                          text-anchor="middle"
+                          fill="#b0bfd2"
+                          font-size="13">
+                        In-order delivery and cumulative acknowledgments
+                    </text>
+
+                </svg>
+
+                <div class="diagram-legend">
+
+                    <span>
+                        <span class="legend-swatch implemented"></span>
+                        Implemented transport logic
+                    </span>
+
+                    <span>
+                        <span class="legend-swatch provided"></span>
+                        Provided infrastructure
+                    </span>
+
+                </div>
+
+                <figcaption class="figure-caption">
+                    Logical sender architecture and bidirectional
+                    packet flow. The implemented methods operate
+                    within the supplied thread and synchronization
+                    infrastructure.
+                </figcaption>
+
+            </figure>
+
+            <h3>Sliding-Window Transmission</h3>
+
+            <p>
+                The sender maintains sequence-number boundaries
+                identifying the oldest unacknowledged segment
+                and the next unsent segment.
+            </p>
+
+            <p>
+                New transmissions are limited by the smaller
+                of the congestion window and the configured
+                maximum window. Advancing cumulative
+                acknowledgments release outstanding window space,
+                allowing additional segments to be transmitted.
+            </p>
+
+            <div class="detail-panel">
+
+                <h4>Core Transport State</h4>
+
+                <div class="table-wrapper">
+
+                    <table class="case-table">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">State</th>
+                                <th scope="col">Responsibility</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td><code>base</code></td>
+                                <td>Oldest unacknowledged segment</td>
+                            </tr>
+
+                            <tr>
+                                <td><code>nextSeqNum</code></td>
+                                <td>Next segment awaiting its first transmission</td>
+                            </tr>
+
+                            <tr>
+                                <td><code>cwnd</code></td>
+                                <td>Current congestion window</td>
+                            </tr>
+
+                            <tr>
+                                <td><code>ssthresh</code></td>
+                                <td>Slow-start threshold</td>
+                            </tr>
+
+                            <tr>
+                                <td><code>rtoMs</code></td>
+                                <td>Current retransmission timeout</td>
+                            </tr>
+
+                            <tr>
+                                <td><code>duplicateAckCount</code></td>
+                                <td>Qualifying duplicate ACK count</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <article class="code-panel">
+
+                <div class="code-heading">
+                    <h4>Sliding-Window Transmission</h4>
+                    <span>Algorithm Pseudocode</span>
+                </div>
+
+                <pre><code>effectiveWindow = MIN(congestionWindow, maximumWindow)
+
+WHILE unsent segments remain
+      AND next sequence is inside the effective window:
+
+    Determine whether the outstanding flight is empty
+
+    Transmit the next unsent segment
+
+    Advance the next sequence number
+
+    IF the outstanding flight was empty:
+        Start the retransmission timer</code></pre>
+
+                <p class="code-explanation">
+                    The effective window limits new transmissions.
+                    Retransmissions do not advance the next unsent
+                    sequence number.
+                </p>
+
+            </article>
+
+            <h3>Cumulative Acknowledgment Processing</h3>
+
+            <p>
+                The receiver acknowledges the highest contiguous
+                sequence number received in order. A cumulative
+                acknowledgment can therefore confirm multiple
+                previously outstanding segments.
+            </p>
+
+            <p>
+                The sender distinguishes advancing acknowledgments,
+                qualifying duplicate acknowledgments, and stale
+                or impossible acknowledgment values.
+            </p>
+
+            <article class="code-panel">
+
+                <div class="code-heading">
+                    <h4>Acknowledgment Classification</h4>
+                    <span>Algorithm Pseudocode</span>
+                </div>
+
+                <pre><code>IF acknowledgment is within outstanding data:
+
+    Advance base beyond the acknowledged sequence
+
+    Reset duplicate acknowledgment tracking
+
+    Collect an eligible RTT sample
+
+    Apply congestion-window growth credits
+
+    Restart or stop the retransmission timer
+
+ELSE IF acknowledgment repeats base - 1
+        AND outstanding data exists:
+
+    Process a qualifying duplicate acknowledgment
+
+ELSE:
+
+    Ignore the acknowledgment</code></pre>
+
+                <p class="code-explanation">
+                    Classification prevents invalid acknowledgments
+                    from advancing the sender beyond transmitted data.
+                </p>
+
+            </article>
+
+            <h3>Packet-Loss Recovery</h3>
+
+            <p>
+                The implementation supports timeout-based
+                Go-Back-N recovery and fast retransmission.
+            </p>
+
+            <p>
+                When the retransmission timer expires, the sender
+                increases its retransmission timeout through bounded
+                exponential backoff, reduces its congestion window,
+                and retransmits all outstanding segments.
+            </p>
+
+            <p>
+                Three qualifying duplicate acknowledgments trigger
+                fast retransmission of the oldest unacknowledged
+                segment. A per-base safeguard prevents repeated
+                fast retransmissions for the same missing segment.
+            </p>
+
+            <div class="contribution-grid">
+
+                <article class="detail-panel">
+
+                    <h4>Timeout-Based Recovery</h4>
+
+                    <ul class="case-list">
+                        <li>Triggered by timer expiration</li>
+                        <li>Double RTO within its upper bound</li>
+                        <li>Reduce the slow-start threshold</li>
+                        <li>Reset congestion window to one</li>
+                        <li>Retransmit all outstanding segments</li>
+                        <li>Restart the retransmission timer</li>
+                    </ul>
+
+                </article>
+
+                <article class="detail-panel">
+
+                    <h4>Fast Retransmission</h4>
+
+                    <ul class="case-list">
+                        <li>Triggered by three qualifying duplicate ACKs</li>
+                        <li>Reduce the slow-start threshold</li>
+                        <li>Reduce the congestion window</li>
+                        <li>Retransmit the oldest outstanding segment</li>
+                        <li>Prevent repeated fast retransmission per base</li>
+                        <li>Restart the timer without doubling RTO</li>
+                    </ul>
+
+                </article>
+
+            </div>
+
+            <h3>Adaptive Retransmission Timing</h3>
+
+            <p>
+                I implemented round-trip time estimation using
+                the Jacobson/Karels approach, maintaining smoothed
+                estimates of network latency and its deviation.
+            </p>
+
+            <p>
+                The retransmission timeout is calculated from
+                these estimates and constrained to predefined
+                bounds. Karn's algorithm excludes ambiguous RTT
+                samples associated with retransmitted segments.
+            </p>
+
+            <article class="code-panel">
+
+                <div class="code-heading">
+                    <h4>RTT and RTO Estimation</h4>
+                    <span>Algorithm Pseudocode</span>
+                </div>
+
+                <pre><code>IF this is the first eligible RTT sample:
+
+    estimatedRTT = sampleRTT
+
+    deviation = sampleRTT / 2
+
+ELSE:
+
+    error = ABS(sampleRTT - estimatedRTT)
+
+    deviation = 0.75 * deviation + 0.25 * error
+
+    estimatedRTT = 0.875 * estimatedRTT
+                   + 0.125 * sampleRTT
+
+RTO = estimatedRTT + 4 * deviation
+
+Clamp RTO between 100 and 60000 milliseconds</code></pre>
+
+                <p class="code-explanation">
+                    Smoothed estimates allow retransmission timing
+                    to respond to changing latency without reacting
+                    entirely to a single measurement.
+                </p>
+
+            </article>
+
+            <div class="scope-note">
+
+                <h4>Karn's Algorithm</h4>
+
+                <p>
+                    When a segment has been retransmitted, its
+                    acknowledgment cannot reliably identify which
+                    transmission arrived. The implementation
+                    excludes that segment from RTT sampling to
+                    avoid introducing ambiguous timing measurements.
+                </p>
+
+            </div>
+
+            <h3>Congestion Control</h3>
+
+            <p>
+                The sender implements slow start and congestion
+                avoidance to adjust the number of outstanding
+                segments according to acknowledgment progress.
+            </p>
+
+            <p>
+                Packet-loss signals reduce the congestion window,
+                while successful acknowledgment processing allows
+                gradual window growth.
+            </p>
+
+            <p>
+                Timeout recovery resets the congestion window to
+                one segment, whereas fast retransmission reduces
+                it according to the updated slow-start threshold
+                and configured window limit.
+            </p>
+
+            <div class="table-wrapper">
+
+                <table class="case-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Mechanism</th>
+                            <th scope="col">Window Behavior</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Slow start</td>
+                            <td>
+                                Increase by one for each newly
+                                acknowledged segment until the threshold
+                                or configured limit is reached.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Congestion avoidance</td>
+                            <td>
+                                Accumulate acknowledgment credits
+                                and increase by one per full window
+                                of credits.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Timeout</td>
+                            <td>
+                                Reduce the threshold and reset
+                                the congestion window to one.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Fast retransmission</td>
+                            <td>
+                                Reduce the threshold and set the
+                                congestion window to the smaller of
+                                the threshold and configured limit.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- Conceptual Congestion Window Chart -->
+            <figure class="diagram-panel">
+
+                <h4>Conceptual Congestion-Window Behavior</h4>
+
+                <svg class="timeline-diagram"
+                     viewBox="0 0 720 350"
+                     role="img"
+                     aria-labelledby="congestion-title congestion-desc">
+
+                    <title id="congestion-title">
+                        Illustrative congestion-window growth and recovery
+                    </title>
+
+                    <desc id="congestion-desc">
+                        The congestion window grows rapidly during
+                        slow start and more gradually during congestion
+                        avoidance. Fast retransmission reduces the
+                        window. A later timeout resets it to one.
+                        This is a conceptual illustration, not measured data.
+                    </desc>
+
+                    <!-- Grid lines -->
+                    <g stroke="#334155"
+                       stroke-width="1"
+                       stroke-dasharray="5 5">
+
+                        <path d="M70 40 H670"/>
+                        <path d="M70 100 H670"/>
+                        <path d="M70 160 H670"/>
+                        <path d="M70 220 H670"/>
+
+                    </g>
+
+                    <!-- Axes -->
+                    <g stroke="#94a3b8"
+                       stroke-width="2">
+
+                        <path d="M70 25 V280"/>
+                        <path d="M70 280 H680"/>
+
+                    </g>
+
+                    <!-- Axis labels -->
+                    <g fill="#b0bfd2" font-size="13">
+
+                        <text x="60" y="45"
+                              text-anchor="end">16</text>
+
+                        <text x="60" y="105"
+                              text-anchor="end">12</text>
+
+                        <text x="60" y="165"
+                              text-anchor="end">8</text>
+
+                        <text x="60" y="225"
+                              text-anchor="end">4</text>
+
+                        <text x="60" y="285"
+                              text-anchor="end">0</text>
+
+                        <text x="370" y="325"
+                              text-anchor="middle">
+                            Illustrative transmission progress
+                        </text>
+
+                        <text x="20" y="155"
+                              text-anchor="middle"
+                              transform="rotate(-90 20 155)">
+                            Congestion window (segments)
+                        </text>
+
+                    </g>
+
+                    <!-- Slow start -->
+                    <polyline points="85,265 120,250 155,220 190,160"
+                              fill="none"
+                              stroke="#60a5fa"
+                              stroke-width="4"
+                              stroke-linejoin="round"/>
+
+                    <!-- Congestion avoidance -->
+                    <polyline points="190,160 225,145 260,130 295,115 330,100"
+                              fill="none"
+                              stroke="#4ade80"
+                              stroke-width="4"
+                              stroke-linejoin="round"/>
+
+                    <!-- Fast retransmission reduction -->
+                    <path d="M330 100 L330 190"
+                          fill="none"
+                          stroke="#fbbf24"
+                          stroke-width="4"/>
+
+                    <!-- Growth after fast retransmission -->
+                    <polyline points="330,190 370,175 410,160 450,145 490,130"
+                              fill="none"
+                              stroke="#4ade80"
+                              stroke-width="4"
+                              stroke-linejoin="round"/>
+
+                    <!-- Timeout reduction -->
+                    <path d="M490 130 L490 265"
+                          fill="none"
+                          stroke="#f87171"
+                          stroke-width="4"/>
+
+                    <!-- Recovery -->
+                    <polyline points="490,265 525,250 560,220 595,175 630,160 665,145"
+                              fill="none"
+                              stroke="#60a5fa"
+                              stroke-width="4"
+                              stroke-linejoin="round"/>
+
+                    <!-- Labels -->
+                    <g font-size="13">
+
+                        <text x="105" y="195"
+                              fill="#93c5fd">
+                            Slow start
+                        </text>
+
+                        <text x="190" y="78"
+                              fill="#86efac">
+                            Congestion avoidance
+                        </text>
+
+                        <text x="345" y="87"
+                              fill="#fbbf24">
+                            Fast retransmit
+                        </text>
+
+                        <text x="500" y="115"
+                              fill="#fca5a5">
+                            Timeout
+                        </text>
+
+                        <text x="555" y="250"
+                              fill="#93c5fd">
+                            Recovery
+                        </text>
+
+                    </g>
+
+                </svg>
+
+                <figcaption class="figure-caption">
+                    Conceptual illustration of congestion-window
+                    growth and reduction. Values and event positions
+                    are illustrative rather than captured execution
+                    measurements.
+                </figcaption>
+
+            </figure>
+
+            <h3>Concurrent State Management</h3>
+
+            <p>
+                Transmission and acknowledgment processing
+                execute through separate threads using a shared
+                synchronization boundary.
+            </p>
+
+            <p>
+                My implementation coordinates sequence-number
+                updates, acknowledgment classification,
+                retransmission timers, and congestion-control
+                state within this boundary to prevent conflicting
+                transport-state transitions.
+            </p>
+
+            <div class="detail-panel">
+
+                <h4>Sequence-Number Invariant</h4>
+
+                <pre><code>0 &lt;= base &lt;= nextSeqNum &lt;= totalSegments</code></pre>
+
+                <p>
+                    The sender must preserve this relationship
+                    throughout first transmissions, acknowledgment
+                    processing, and retransmissions.
+                </p>
+
+                <p>
+                    A reduction in the congestion window may
+                    temporarily leave more outstanding segments
+                    than the new window permits. The sender
+                    prevents additional first transmissions
+                    until sufficient window space becomes available.
+                </p>
+
+            </div>
+
+            <h3>Engineering Tradeoffs</h3>
+
+            <p>
+                The architecture prioritizes reliable delivery
+                and manageable transport-state complexity.
+            </p>
+
+            <div class="table-wrapper">
+
+                <table class="case-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Design Decision</th>
+                            <th scope="col">Benefit</th>
+                            <th scope="col">Tradeoff</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Go-Back-N recovery</td>
+                            <td>Simpler receiver behavior</td>
+                            <td>
+                                Multiple outstanding segments
+                                may require retransmission.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Single retransmission timer</td>
+                            <td>Simpler timer coordination</td>
+                            <td>
+                                Less granular timing than
+                                per-segment timers.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Cumulative acknowledgments</td>
+                            <td>
+                                One ACK can confirm multiple segments.
+                            </td>
+                            <td>
+                                Limited information about
+                                out-of-order arrivals.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Adaptive RTT and RTO estimation</td>
+                            <td>
+                                Responsive retransmission timing
+                            </td>
+                            <td>
+                                Additional timing state and
+                                sample eligibility rules.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Congestion-window management</td>
+                            <td>
+                                Adaptive transmission behavior
+                            </td>
+                            <td>
+                                More complex state transitions.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Shared-state synchronization</td>
+                            <td>
+                                Consistent transport-state updates
+                            </td>
+                            <td>
+                                Critical operations are serialized.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Section 3: Verification and Debugging -->
+        <section id="verification" class="case-section">
+
+            <p class="section-number">03</p>
+
+            <h2>Verification &amp; Debugging</h2>
+
+            <h3>Verification Methodology</h3>
+
+            <p>
+                The supplied verification environment combines
+                end-to-end file integrity checks with inspection
+                of sender-side transport events.
+            </p>
+
+            <p>
+                The transfer harness launches a receiver and
+                network simulator, executes the sender, and
+                compares the received file against the original
+                input file.
+            </p>
+
+            <p>
+                File equality verifies the final delivery result,
+                while structured sender logs allow individual
+                transport mechanisms to be examined.
+            </p>
+
+            <div class="contribution-grid">
+
+                <article class="detail-panel">
+
+                    <h4>End-to-End Verification</h4>
+
+                    <ul class="check-list">
+                        <li>Transfer completion</li>
+                        <li>Byte-for-byte file comparison</li>
+                        <li>Received file integrity</li>
+                        <li>Recovery under network impairments</li>
+                    </ul>
+
+                </article>
+
+                <article class="detail-panel">
+
+                    <h4>Behavioral Verification</h4>
+
+                    <ul class="check-list">
+                        <li>Sequence-number progression</li>
+                        <li>Window-limit enforcement</li>
+                        <li>Cumulative ACK processing</li>
+                        <li>Retransmission behavior</li>
+                        <li>RTT and RTO updates</li>
+                        <li>Congestion-window transitions</li>
+                    </ul>
+
+                </article>
+
+            </div>
+
+            <h3>Structured Test Scenarios</h3>
+
+            <p>
+                The project tutorial defines progressively more
+                demanding scenarios for isolating individual
+                transport mechanisms before combining network
+                impairments.
+            </p>
+
+            <div class="table-wrapper">
+
+                <table class="case-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Scenario</th>
+                            <th scope="col">Mechanism Examined</th>
+                            <th scope="col">Expected Behavior</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Baseline transfer</td>
+                            <td>Transmission and window progression</td>
+                            <td>
+                                Complete delivery without
+                                unnecessary retransmissions.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Single ACK loss</td>
+                            <td>Cumulative acknowledgment processing</td>
+                            <td>
+                                A later cumulative ACK can cover
+                                the missing acknowledgment.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>DATA loss with a small window</td>
+                            <td>Timeout recovery</td>
+                            <td>
+                                RTO backoff, window reduction,
+                                and retransmission of outstanding data.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>DATA loss with a larger window</td>
+                            <td>Fast retransmission</td>
+                            <td>
+                                Three qualifying duplicate ACKs
+                                trigger retransmission of the
+                                oldest missing segment.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Changing network latency</td>
+                            <td>Adaptive timing and congestion control</td>
+                            <td>
+                                Eligible RTT samples update RTO,
+                                while ACK progress controls window growth.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Combined network impairments</td>
+                            <td>Integrated transport behavior</td>
+                            <td>
+                                Reliable delivery despite interacting
+                                loss, delay, reordering, and bandwidth limits.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="figure-caption">
+                These scenarios describe the supplied verification
+                methodology and expected behavior, rather than
+                newly recorded individual test executions.
+            </p>
+
+            <h3>Observability and Debugging</h3>
+
+            <p>
+                Structured sender logs expose transmission,
+                acknowledgment, timing, congestion-control,
+                and recovery events.
+            </p>
+
+            <p>
+                These events provide a way to correlate transport
+                state changes with network conditions and identify
+                the processing stage responsible for unexpected
+                behavior.
+            </p>
+
+            <div class="table-wrapper">
+
+                <table class="case-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Log Event</th>
+                            <th scope="col">Diagnostic Purpose</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td><code>SEND</code></td>
+                            <td>Inspect first transmissions and sequence progression.</td>
+                        </tr>
+
+                        <tr>
+                            <td><code>ACK</code></td>
+                            <td>Inspect cumulative acknowledgment progress.</td>
+                        </tr>
+
+                        <tr>
+                            <td><code>DUP_ACK</code></td>
+                            <td>Track qualifying duplicate acknowledgments.</td>
+                        </tr>
+
+                        <tr>
+                            <td><code>FAST_RETRANSMIT</code></td>
+                            <td>Identify duplicate-ACK-triggered recovery.</td>
+                        </tr>
+
+                        <tr>
+                            <td><code>TIMEOUT</code></td>
+                            <td>Identify timer expiration and RTO backoff.</td>
+                        </tr>
+
+                        <tr>
+                            <td><code>RESEND</code></td>
+                            <td>Inspect retransmitted sequences and recovery reasons.</td>
+                        </tr>
+
+                        <tr>
+                            <td><code>RTT</code></td>
+                            <td>Inspect eligible timing samples and RTO updates.</td>
+                        </tr>
+
+                        <tr>
+                            <td><code>CWND</code></td>
+                            <td>Inspect congestion-window and threshold changes.</td>
+                        </tr>
+
+                        <tr>
+                            <td><code>COMPLETE</code></td>
+                            <td>Identify sender-side transfer completion.</td>
+                        </tr>
+
+                        <tr>
+                            <td><code>STATS</code></td>
+                            <td>Review aggregate transport statistics.</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <h3>Debugging Methodology</h3>
+
+            <div class="table-wrapper">
+
+                <table class="case-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Potential Issue</th>
+                            <th scope="col">Diagnostic Approach</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Transmission exceeds window limit</td>
+                            <td>
+                                Compare sequence boundaries against
+                                the effective transmission window.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Incorrect acknowledgment advancement</td>
+                            <td>
+                                Inspect ACK classification and
+                                changes to the base sequence.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Unexpected timeout</td>
+                            <td>
+                                Examine timer start, restart,
+                                expiration, and stop conditions.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Repeated fast retransmission</td>
+                            <td>
+                                Inspect duplicate ACK counts
+                                and the per-base safeguard.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Incorrect RTT estimate</td>
+                            <td>
+                                Verify sample eligibility,
+                                smoothing, and RTO bounds.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Inconsistent congestion-window growth</td>
+                            <td>
+                                Inspect newly acknowledged segment
+                                counts and congestion-avoidance credits.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Conflicting state transitions</td>
+                            <td>
+                                Examine shared-state access and
+                                synchronization boundaries.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <h3>Verification Results</h3>
+
+            <div class="validation-panel">
+
+                <p class="validation-status">
+                    <span aria-hidden="true">&#10003;</span>
+                    All instructor grading tests passed
+                </p>
+
+                <p>
+                    The completed sender implementation satisfied
+                    the instructor's grading tests.
+                </p>
+
+                <p>
+                    The supplied verification environment supports
+                    examination of reliable delivery, cumulative
+                    acknowledgments, loss recovery, congestion
+                    control, and adaptive retransmission timing.
+                </p>
+
+                <p>
+                    These results support correctness within
+                    the project's simulated network environment,
+                    without implying production-scale performance
+                    or universal network reliability guarantees.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- Section 4: Concrete Evidence -->
+        <section id="evidence" class="case-section">
+
+            <p class="section-number">04</p>
+
+            <h2>Concrete Evidence</h2>
+
+            <!-- Demonstration 1 -->
+            <h3>Interactive Sliding-Window Demonstration</h3>
+
+            <p>
+                This demonstration illustrates how cumulative
+                acknowledgments release transmission-window
+                space and how the effective window controls
+                the number of outstanding segments.
+            </p>
+
+            <div class="demo-panel" id="sliding-window-demo">
+
+                <div class="demo-header">
+
+                    <p class="demo-label">
+                        Interactive Sliding Window
+                    </p>
+
+                    <button type="button"
+                            class="demo-button secondary"
+                            id="window-reset">
+                        Reset
+                    </button>
+
+                </div>
+
+                <div class="demo-input-grid">
+
+                    <div class="demo-input">
+
+                        <label for="window-ack">
+                            Highest cumulative ACK
+                        </label>
+
+                        <select id="window-ack"
+                                class="demo-select">
+
+                            <option value="-1" selected>
+                                -1 (No segments acknowledged)
+                            </option>
+
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                            <option value="8">8</option>
+                            <option value="9">9</option>
+                            <option value="10">10</option>
+                            <option value="11">11</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="demo-input">
+
+                        <label for="window-size">
+                            Effective window:
+                            <strong id="window-size-value">4</strong>
+                            segments
+                        </label>
+
+                        <input type="range"
+                               id="window-size"
+                               min="1"
+                               max="8"
+                               step="1"
+                               value="4">
+
+                    </div>
+
+                </div>
+
+                <div class="segment-grid"
+                     id="window-segments"
+                     aria-label="Twelve file segments">
+
+                    <div class="segment outstanding">0</div>
+                    <div class="segment outstanding">1</div>
+                    <div class="segment outstanding">2</div>
+                    <div class="segment outstanding">3</div>
+
+                    <div class="segment unsent">4</div>
+                    <div class="segment unsent">5</div>
+                    <div class="segment unsent">6</div>
+                    <div class="segment unsent">7</div>
+                    <div class="segment unsent">8</div>
+                    <div class="segment unsent">9</div>
+                    <div class="segment unsent">10</div>
+                    <div class="segment unsent">11</div>
+
+                </div>
+
+                <div class="diagram-legend">
+
+                    <span>
+                        <span class="legend-swatch acknowledged"></span>
+                        Acknowledged
+                    </span>
+
+                    <span>
+                        <span class="legend-swatch implemented"></span>
+                        Outstanding
+                    </span>
+
+                    <span>
+                        <span class="legend-swatch provided"></span>
+                        Unsent
+                    </span>
+
+                </div>
+
+                <div class="metrics-grid"
+                     aria-live="polite">
+
+                    <div class="metric">
+                        <span>Base</span>
+                        <strong id="window-base">0</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Next Sequence</span>
+                        <strong id="window-next">4</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Outstanding</span>
+                        <strong id="window-outstanding">4</strong>
+                    </div>
+
+                </div>
+
+                <div class="demo-explanation"
+                     aria-live="polite">
+
+                    <h4>Current Window State</h4>
+
+                    <p id="window-description">
+                        No segments have been acknowledged.
+                        Segments 0 through 3 occupy the current
+                        transmission window.
+                    </p>
+
+                </div>
+
+                <noscript>
+                    <p>
+                        JavaScript is required to change the
+                        acknowledgment and window settings.
+                    </p>
+                </noscript>
+
+                <p class="figure-caption">
+                    Illustrative state visualization using twelve
+                    segments and a filled effective window.
+                    Each selection represents an independent
+                    hypothetical state rather than a live
+                    execution of the Java sender.
+                </p>
+
+            </div>
+
+            <!-- Demonstration 2 -->
+            <h3>Interactive Packet-Loss Recovery</h3>
+
+            <p>
+                Compare the sender's two recovery mechanisms.
+                Timeout recovery retransmits the outstanding
+                flight, while fast retransmission initially
+                targets the oldest missing segment.
+            </p>
+
+            <div class="demo-panel" id="loss-recovery-demo">
+
+                <div class="demo-header">
+
+                    <p class="demo-label">
+                        Packet-Loss Recovery
+                    </p>
+
+                    <button type="button"
+                            class="demo-button secondary"
+                            id="loss-reset">
+                        Reset
+                    </button>
+
+                </div>
+
+                <label for="loss-mode">
+                    Select a recovery mechanism
+                </label>
+
+                <select id="loss-mode"
+                        class="demo-select">
+
+                    <option value="timeout">
+                        Timeout-Based Recovery
+                    </option>
+
+                    <option value="fast">
+                        Fast Retransmission
+                    </option>
+
+                </select>
+
+                <p class="demo-step" id="loss-step">
+                    Stage 1 of 4
+                </p>
+
+                <div class="detail-panel">
+
+                    <h4 id="loss-event">
+                        Initial Transmission
+                    </h4>
+
+                    <div class="segment-grid"
+                         id="loss-segments"
+                         aria-label="Illustrative packet recovery state">
+
+                        <div class="segment outstanding">0</div>
+                        <div class="segment outstanding">1</div>
+                        <div class="segment unsent">2</div>
+                        <div class="segment unsent">3</div>
+                        <div class="segment unsent">4</div>
+                        <div class="segment unsent">5</div>
+
+                    </div>
+
+                    <div class="diagram-legend">
+
+                        <span>
+                            <span class="legend-swatch acknowledged"></span>
+                            Acknowledged
+                        </span>
+
+                        <span>
+                            <span class="legend-swatch implemented"></span>
+                            Outstanding
+                        </span>
+
+                        <span>
+                            <span class="legend-swatch lost"></span>
+                            Lost
+                        </span>
+
+                        <span>
+                            <span class="legend-swatch retransmitted"></span>
+                            Retransmitted
+                        </span>
+
+                        <span>
+                            <span class="legend-swatch provided"></span>
+                            Unsent
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="metrics-grid"
+                     aria-live="polite">
+
+                    <div class="metric">
+                        <span>Congestion Window</span>
+                        <strong id="loss-cwnd">2</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Duplicate ACKs</span>
+                        <strong id="loss-duplicates">0</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>RTO</span>
+                        <strong id="loss-rto">1000 ms</strong>
+                    </div>
+
+                </div>
+
+                <div class="demo-explanation"
+                     aria-live="polite">
+
+                    <h4 id="loss-action">
+                        Send Available Segments
+                    </h4>
+
+                    <p id="loss-description">
+                        The sender transmits two segments within
+                        the current effective window and starts
+                        its retransmission timer.
+                    </p>
+
+                </div>
+
+                <div class="demo-controls">
+
+                    <button type="button"
+                            class="demo-button secondary"
+                            id="loss-prev"
+                            disabled>
+                        &larr; Previous
+                    </button>
+
+                    <button type="button"
+                            class="demo-button"
+                            id="loss-next">
+                        Next Stage &rarr;
+                    </button>
+
+                </div>
+
+                <noscript>
+                    <p>
+                        JavaScript is required to step through
+                        the recovery scenarios.
+                    </p>
+                </noscript>
+
+                <p class="figure-caption">
+                    Simplified recovery scenarios using hypothetical
+                    transport states. Fast retransmission may still
+                    require subsequent timeout recovery because the
+                    Go-Back-N receiver discards out-of-order segments.
+                </p>
+
+            </div>
+
+            <h3>Recovery Mechanism Comparison</h3>
+
+            <div class="table-wrapper">
+
+                <table class="case-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Behavior</th>
+                            <th scope="col">Timeout Recovery</th>
+                            <th scope="col">Fast Retransmission</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Trigger</td>
+                            <td>Retransmission timer expires</td>
+                            <td>Three qualifying duplicate ACKs</td>
+                        </tr>
+
+                        <tr>
+                            <td>Retransmission scope</td>
+                            <td>All outstanding segments</td>
+                            <td>Oldest outstanding segment</td>
+                        </tr>
+
+                        <tr>
+                            <td>Congestion window</td>
+                            <td>Reset to one</td>
+                            <td>Reduced to bounded threshold</td>
+                        </tr>
+
+                        <tr>
+                            <td>Slow-start threshold</td>
+                            <td>Reduced</td>
+                            <td>Reduced</td>
+                        </tr>
+
+                        <tr>
+                            <td>RTO</td>
+                            <td>Doubled within upper bound</td>
+                            <td>Unchanged by recovery event</td>
+                        </tr>
+
+                        <tr>
+                            <td>Timer</td>
+                            <td>Restarted</td>
+                            <td>Restarted</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- Demonstration 3 -->
+            <h3>Interactive Retransmission Timeout Calculator</h3>
+
+            <p>
+                The following calculator illustrates how an
+                eligible round-trip time sample affects the
+                smoothed RTT estimate, deviation, and
+                retransmission timeout.
+            </p>
+
+            <div class="demo-panel" id="rto-demo">
+
+                <div class="demo-header">
+
+                    <p class="demo-label">
+                        Adaptive RTO Calculator
+                    </p>
+
+                    <button type="button"
+                            class="demo-button secondary"
+                            id="rto-reset">
+                        Reset
+                    </button>
+
+                </div>
+
+                <div class="metrics-grid">
+
+                    <div class="metric">
+                        <span>Previous Estimated RTT</span>
+                        <strong>100 ms</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Previous Deviation</span>
+                        <strong>20 ms</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Previous RTO</span>
+                        <strong>180 ms</strong>
+                    </div>
+
+                </div>
+
+                <div class="demo-input">
+
+                    <label for="rtt-sample">
+                        New eligible RTT sample:
+                        <strong id="rtt-sample-value">150 ms</strong>
+                    </label>
+
+                    <input type="range"
+                           id="rtt-sample"
+                           min="20"
+                           max="500"
+                           step="5"
+                           value="150">
+
+                    <div class="range-labels">
+                        <span>20 ms</span>
+                        <span>500 ms</span>
+                    </div>
+
+                </div>
+
+                <div class="detail-panel">
+
+                    <h4>Estimation Formulas</h4>
+
+                    <p>
+                        Estimated RTT = 0.875 &times; previous estimate
+                        + 0.125 &times; sample
+                    </p>
+
+                    <p>
+                        Deviation = 0.75 &times; previous deviation
+                        + 0.25 &times; absolute estimation error
+                    </p>
+
+                    <p>
+                        RTO = Estimated RTT + 4 &times; Deviation
+                    </p>
+
+                </div>
+
+                <div class="metrics-grid"
+                     aria-live="polite">
+
+                    <div class="metric">
+                        <span>Updated Estimated RTT</span>
+                        <strong id="rto-estimate">106.25 ms</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Updated Deviation</span>
+                        <strong id="rto-deviation">27.50 ms</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Updated RTO</span>
+                        <strong id="rto-result">216.25 ms</strong>
+                    </div>
+
+                </div>
+
+                <div class="detail-panel">
+
+                    <h4>Hypothetical Timeout Backoff</h4>
+
+                    <p>
+                        If the updated retransmission timer
+                        expires, exponential backoff would
+                        produce the following timeout:
+                    </p>
+
+                    <p class="backoff-result"
+                       id="rto-backoff"
+                       aria-live="polite">
+                        432.50 ms
+                    </p>
+
+                </div>
+
+                <div class="demo-explanation">
+
+                    <h4>Timing Interpretation</h4>
+
+                    <p id="rto-description">
+                        The new RTT sample is higher than the
+                        previous estimate. The smoothed estimate
+                        and deviation increase, resulting in a
+                        longer retransmission timeout.
+                    </p>
+
+                </div>
+
+                <noscript>
+                    <p>
+                        JavaScript is required to calculate
+                        alternative RTT samples.
+                    </p>
+                </noscript>
+
+                <p class="figure-caption">
+                    Illustrative calculation using fixed prior
+                    estimates and an assumed Karn-eligible sample.
+                    RTO values are bounded between 100 and
+                    60,000 milliseconds. These values are not
+                    measured performance results.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- Section 5: Key Takeaways -->
+        <section id="takeaways" class="case-section">
+
+            <p class="section-number">05</p>
+
+            <h2>Key Takeaways</h2>
+
+            <p>
+                This project demonstrates my ability to implement
+                network protocol behavior, coordinate concurrent
+                software components, and manage complex
+                state transitions within a larger system.
+            </p>
+
+            <p>
+                Implementing reliable transport over UDP reinforced
+                the importance of maintaining clear state
+                invariants, distinguishing valid and invalid
+                protocol events, and designing explicit recovery
+                mechanisms for unreliable communication.
+            </p>
+
+            <p>
+                The project also demonstrates how adaptive timing
+                and congestion-control mechanisms can respond
+                to changing network conditions while preserving
+                reliable delivery behavior.
+            </p>
+
+            <p>
+                Structured logging and end-to-end file verification
+                provide complementary approaches to evaluating
+                protocol correctness and diagnosing unexpected
+                transport behavior.
+            </p>
+
+            <h3>Potential Future Improvements</h3>
+
+            <ul class="case-list">
+
+                <li>
+                    Explore selective-repeat recovery to reduce
+                    unnecessary retransmissions.
+                </li>
+
+                <li>
+                    Investigate receiver-advertised flow control
+                    to account for receiver capacity.
+                </li>
+
+                <li>
+                    Evaluate throughput, retransmission overhead,
+                    and transfer completion time across a broader
+                    range of network conditions.
+                </li>
+
+                <li>
+                    Explore alternative congestion-control
+                    strategies and compare their behavior.
+                </li>
+
+                <li>
+                    Investigate streaming file segmentation
+                    to reduce memory requirements for large files.
+                </li>
+
+            </ul>
+
+            <p>
+                These improvements represent potential extensions
+                beyond the current specialized reliable transport
+                implementation.
+            </p>
+
+        </section>
+
+        <!-- Project Navigation -->
+        <nav class="case-navigation"
+             aria-label="Project navigation">
+
+            <a class="button secondary"
+               href="../index.html#projects">
+                &larr; All Projects
+            </a>
+
+            <a class="next-project"
+               href="routing-convergence.html">
+
+                <span>Previous Project</span>
+
+                <strong>
+                    Network Routing &amp; Convergence Engine &rarr;
+                </strong>
+
+            </a>
+
+        </nav>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Christopher Binaley. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>
